@@ -194,10 +194,17 @@ class Runner {
 				return run.timedOut ? "<timed out after " + Exec.timeout + "s>" : normalize(run.output, dir, o.std);
 			case _:
 				if (!FileSystem.exists(out)) return "<nothing generated>\n" + said;
-				var text = normalize(File.getContent(out), dir, o.std);
+				var text = generated(out, dir, o.std);
 				FileSystem.deleteFile(out);
 				return text;
 		}
+	}
+
+	/** A generated file as text, or as hex when it holds a NUL byte. */
+	static function generated(path:String, dir:String, std:Null<String>):String {
+		var bytes = File.getBytes(path);
+		for (i in 0...bytes.length) if (bytes.get(i) == 0) return bytes.toHex();
+		return normalize(bytes.toString(), dir, std);
 	}
 
 	static function subst(a:String, c:Case, dir:String, out:String):String {

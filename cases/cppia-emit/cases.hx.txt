@@ -1,0 +1,44 @@
+--- resource-bytes-are-written-raw
+class P {
+	static macro function add(name:String, hex:String) {
+		haxe.macro.Context.addResource(name, haxe.io.Bytes.ofHex(hex));
+		return macro null;
+	}
+	static function main() { add("bin", "00ff80c3a941"); add("text", "746578740a"); trace(haxe.Resource.getBytes("bin").length); }
+}
+
+--- binary-integers-of-every-size
+class P {
+	static function main() {
+		var small = [0, 1, 9, 10, 253, 254, 255, 256];
+		var large = [65534, 65535, 65536, 16777216, 2147483647];
+		var negative = [-1, -10, -254, -65536, -2147483647, -2147483648, 0x80000000, 0xffffffff];
+		trace(small, large, negative, 1.5, -0.25, "a b\tc\n-1");
+	}
+}
+
+--- binary-nested-code-and-types
+interface Shape { function area():Float; }
+enum Kind { Flat; Round(r:Float, ?label:String); }
+class Square implements Shape {
+	var side:Float;
+	public var name(get, never):String;
+	public function new(side) this.side = side;
+	public function area() return side * side;
+	function get_name() return "square";
+	public dynamic function hook(i:Int) return i << 2;
+}
+class P {
+	static var table:Map<String, Kind> = ["a" => Flat, "b" => Round(2.5, "x")];
+	static function main() {
+		var shapes:Array<Shape> = [for (i in 0...3) new Square(i)];
+		for (k => v in table) switch (v) {
+			case Flat: trace(k);
+			case Round(r, label) if (r > 1): trace(label);
+			case Round(_): throw "no";
+		}
+		try trace(shapes[1].area()) catch (e:String) trace(e);
+		var f = function(x:Int, ?y:Int) return x + (y == null ? 0 : y);
+		trace(f(1), Std.string({a: f(1, 2), b: [1, 2, 3]}));
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"name": "cppia-emit",
+	"oracle": "haxe",
+	"kind": "emit-diff",
+	"cost": "medium",
+	"module": "P",
+	"args": [
+		"-cp",
+		".",
+		"--main",
+		"$module",
+		"-cppia",
+		"$out",
+		"-D",
+		"no-cppia-call-types"
+	]
+}
