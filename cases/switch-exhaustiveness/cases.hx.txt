@@ -56,3 +56,18 @@ class P { static function main() { var e:E = C(1); switch (e) { case A(v) | C(v)
 --- an-exhaustive-switch-as-a-value
 enum E { A(v:Int); B; }
 class P { static function main() { var e:E = B; var r = switch (e) { case A(v): v; case B: 0; }; trace(r); } }
+
+--- a-final-underscore-covers-the-arguments-left
+enum E { A(a:Int, b:Int, c:Int); B(a:Int, ?b:Int, ?c:Int); C(a:Int); }
+class P {
+	static function f(e:E) return switch (e) { case A(x, _): x; case B(1): 0; case B(x, _): x; case C(_): 2; }
+	static function main() { trace(f(C(1))); }
+}
+
+--- a-final-underscore-past-the-last-argument
+enum E { A(a:Int, b:Int); C(a:Int); }
+class P { static function main() { switch (C(1)) { case C(x, _): case _: } } }
+
+--- too-few-arguments-without-an-underscore
+enum E { A(a:Int, b:Int); C(a:Int); }
+class P { static function main() { switch (C(1)) { case A(x): case _: } } }

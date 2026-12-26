@@ -77,5 +77,14 @@
 	"a-bare-enum-abstract-method-is-not-in-scope": "P.hx:8: characters 11-17 : Unknown identifier : isHigh",
 	"an-unknown-identifier-argument-of-a-single-constructor-is-annotated": "P.hx:6: characters 9-16 : Unknown identifier : my_typo\nP.hx:6: characters 9-16 : ... For function argument 's'",
 	"an-unknown-identifier-argument-ends-an-overload-resolution": "P.hx:7: characters 7-14 : Unknown identifier : my_typo",
-	"an-unknown-identifier-argument-ends-a-constructor-overload-resolution": "P.hx:7: characters 9-16 : Unknown identifier : my_typo"
+	"an-unknown-identifier-argument-ends-a-constructor-overload-resolution": "P.hx:7: characters 9-16 : Unknown identifier : my_typo",
+	"a-try-body-without-braces-is-a-scope": "P.hx:1: characters 77-78 : Unknown identifier : x\nP.hx:1: characters 77-78 : ... For function argument 'v'",
+	"a-compound-resolve-write-does-not-convert-its-value": "P.hx:8: characters 67-77 : String should be R",
+	"a-compound-resolve-write-needs-a-read": "P.hx:5: characters 60-61 : W has no field x\nP.hx:5: characters 53-61 : Float should be Int",
+	"compound-assignments-check-the-accessor-they-write-through": "P.hx:9: characters 53-63 : Float should be Int\nP.hx:9: characters 53-63 : Float should be Int\nP.hx:9: characters 65-75 : String should be Int\nP.hx:9: characters 65-75 : String should be Int\nP.hx:9: characters 77-87 : Float should be Int\nP.hx:9: characters 91-92 : This expression cannot be accessed for writing\nP.hx:9: characters 106-107 : This expression cannot be accessed for reading\nP.hx:9: characters 113-114 : This expression cannot be accessed for reading\nP.hx:9: characters 118-119 : This expression cannot be accessed for writing\nP.hx:9: characters 140-150 : Float should be Int",
+	"bind-and-match-errors-sit-at-the-callee": "P.hx:4: characters 9-15 : Too many callback arguments\nP.hx:4: characters 9-15 : ... For function argument 'v'\nP.hx:5: characters 10-13 : String should be Int\nP.hx:7: characters 14-15 : Int should be String\nP.hx:7: characters 14-15 : ... For function argument 's'",
+	"a-host-parameter-inside-its-own-argument": "P.hx:6: characters 44-49 : Warning : (f : (Array<P1.T> -> Unknown<0>)) -> P1<Unknown<0>>\nP.hx:6: characters 58-72 : Warning : P1<Int>\nP.hx:11: characters 43-48 : Warning : (f : (Array<Q.T> -> Unknown<0>)) -> Q<Unknown<0>>\nP.hx:12: characters 71-74 : Warning : (o : Q<Unknown<0>>) -> Q<Unknown<0>>\nP.hx:14: characters 42-70 : Warning : P1<Array<Int>>\nP.hx:14: characters 79-99 : Warning : Q<Int>",
+	"a-forced-inline-of-a-method-a-later-class-overrides": "P.hx:1: characters 70-89 : Cannot force inline-call to readByte because it is overridden",
+	"a-forced-inline-check-waits-for-typing": "P.hx:2: characters 74-90 : String should be Int",
+	"a-constraint-s-resolve-method-is-not-tried": "P.hx:2: characters 52-60 : c.T has no field anything"
 }

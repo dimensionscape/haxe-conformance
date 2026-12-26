@@ -293,3 +293,39 @@ abstract A(Int) {
 	public inline function get() return this;
 }
 class P { static function main() { var a = inline new A(12); trace(a.get()); } }
+
+--- loop-over-a-deprecated-inline-getter
+class C {
+	@:deprecated("y") public static var y(get, set):Array<Int>;
+	static inline function get_y() { return [1]; }
+	static inline function set_y(v) { trace(v); return v; }
+}
+class P { static function main() { C.y = [2]; for (q in C.y) trace(q); } }
+
+--- resources-in-table-order
+class P {
+	static macro function add() {
+		for (i in 0...40) haxe.macro.Context.addResource("res" + i * 7, haxe.io.Bytes.ofString("v" + i));
+		return macro null;
+	}
+	static function main() { add(); for (n in haxe.Resource.listNames()) trace(n); }
+}
+
+--- an-unread-constant-of-an-inlined-body-is-dropped
+class P {
+	static inline function f(a:Int) { var u = 3; var s = "x"; return a + 1; }
+	static function main() { var k = Std.random(3); trace(f(k)); }
+}
+
+--- a-map-type-keeps-the-class-it-resolves-to
+typedef E = { name:String, ?next:E }
+class P {
+	static function types(m:Map<String, E>) { var t = null; if (m != null) t = m; return { a: 1, types: t }; }
+	static function main() { trace(types(null)); var i:Map<Int, String> = null; trace(i); }
+}
+
+--- a-map-literal-evaluates-in-order
+class P {
+	static function k(x:String):String { trace(x); return x; }
+	static function main() { var a = [k("a") => k("1"), k("b") => k("2"), k("c") => k("3")]; trace(a["b"]); }
+}

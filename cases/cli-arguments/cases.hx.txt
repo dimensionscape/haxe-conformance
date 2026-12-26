@@ -301,3 +301,69 @@ class P { static function main() { var m:StringMap<Int> = null; $type(m); $type(
 
 --- remap-type-not-found-names-the-requested-path + --main P --remap fake:haxe --no-output
 class P { static function main() { var x:fake.Nope = null; } }
+
+--- resource-on-a-class-path + -cp sub --resource data.txt@r --main P --interp
+class P { static function main() Sys.println(haxe.Resource.getString("r")); }
+
+--- resource-from-the-last-class-path + -cp sub -cp . --resource data.txt@r --main P --interp
+class P { static function main() Sys.println(haxe.Resource.getString("r")); }
+
+--- resource-given-before-the-class-path + --resource data.txt@r -cp sub --main P --interp
+class P { static function main() Sys.println(haxe.Resource.getString("r")); }
+
+--- resource-only-on-a-later-class-path + --resource plat.txt@r -cp sub --main P --interp
+class P { static function main() Sys.println(haxe.Resource.getString("r")); }
+
+--- resource-named-after-its-path-argument + -cp sub --resource data.txt --main P --interp
+class P { static function main() Sys.println(haxe.Resource.listNames().join(",")); }
+
+--- resource-from-the-standard-library + --resource haxe/ds/Option.hx@r --main P --interp
+class P { static function main() Sys.println(haxe.Resource.getString("r").indexOf("enum Option") > 0); }
+
+--- resource-for-the-chosen-platform + --interp -cp sub --resource plat.txt@r --main P
+class P { static function main() Sys.println(haxe.Resource.getString("r")); }
+
+--- resource-before-the-platform-is-chosen + -cp sub --resource plat.txt@r --main P --interp
+class P { static function main() Sys.println(haxe.Resource.getString("r")); }
+
+--- resource-given-twice + --resource data.txt@r --resource data.txt@r --main P --no-output
+class P { static function main() {} }
+
+--- resource-given-twice-with-the-second-missing + --resource data.txt@r --resource nosuchfile.txt@r --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-unknown-name + -w +WNope --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-unknown-name-after-a-good-one + -w "-WDeprecated + WNope" --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-without-a-sign + -w WNope --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-sign-at-the-end + -w "+WDeprecated -" --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-number + -w +1 --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-keyword + -w +class --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-two-signs + -w ++WNope --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-invalid-character + -w +` --main P --no-output
+class P { static function main() {} }
+
+--- warning-list-in-metadata + --main P --no-output
+class P {
+	@:deprecated static function old() {}
+	@:haxe.warning("-WDeprecated + WNope") static function main() old();
+}
+
+--- init-macro-calls-a-macro-method-with-constants + --main P --macro "P.f('x', 3)" --no-output
+class P { static function main() {} public static macro function f(s:String, ?n:Int, ?b:Bool):haxe.macro.Expr { #if macro Sys.println(Type.typeof(s) + " " + s + " " + n + " " + b); #end return macro null; } }
+
+--- init-macro-checks-a-macro-method-s-arguments + --main P --macro "P.f(1)" --no-output
+class P { static function main() {} public static macro function f(s:String, ?n:Int, ?b:Bool):haxe.macro.Expr return macro null; }

@@ -295,3 +295,18 @@ class P { static function main() { trace(_Bar); } }
 
 --- global-metadata-on-a-package-reaches-an-underscore-led-type + --macro "addGlobalMetadata('usc', '@:build(UscB.b())', false)"
 class P { static function main() { usc._Foo._Foo.g(); usc._Foo.X1.f(); } }
+
+--- a-duplicate-abstract-is-reported-at-its-declaration
+class W {}
+@:forward private abstract W(Int) {}
+class P { static function main() {} }
+
+--- a-duplicate-enum-abstract-is-reported-at-its-declaration
+class W {}
+enum abstract W(Int) { var A = 1; }
+class P { static function main() {} }
+
+--- a-duplicate-class-is-reported-at-its-name
+abstract W(Int) {}
+@:keep private class W {}
+class P { static function main() {} }

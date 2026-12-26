@@ -339,3 +339,73 @@ class P {
 		new J(my_typo);
 	}
 }
+
+--- a-try-body-without-braces-is-a-scope
+class P { static function main() { try var x = 1 catch (e:Dynamic) {} trace(x); } }
+
+--- a-compound-resolve-write-does-not-convert-its-value
+abstract R(String) {
+	public function new(s) this = s;
+	@:op(a.b) function get(name:String):String return this + "." + name;
+	@:op(a.b) function set(name:String, value:R):R return new R(this + "." + name + "=" + value.str());
+	@:from static function ofString(s:String) return new R("<" + s + ">");
+	public function str() return this;
+}
+class P { static function main() { var r = new R("r"); r.a = "v"; r.a += "x"; } }
+
+--- a-compound-resolve-write-needs-a-read
+abstract W(String) {
+	public function new() this = "";
+	@:op(a.b) function set(n:String, v:Int):Int return v;
+}
+class P { static function main() { var w = new W(); w.x += 1; } }
+
+--- compound-assignments-check-the-accessor-they-write-through
+class C {
+	public function new() {}
+	public var x:Int = 0;
+	public var p(get, set):Int; function get_p() return x; function set_p(v) return x = v;
+	public var r(get, never):Int; function get_r() return 1;
+	public var w(never, set):Int; function set_w(v) return v;
+	public var g(get, default):Int; function get_g() return 1;
+}
+class P { static function main() { var c = new C(); c.p += 1.5; c.p += "s"; c.x += 1.5; c.r += 1; c.w += 1; c.w++; c.r++; c.g += 1; c.g++; c.g += 1.5; } }
+
+--- bind-and-match-errors-sit-at-the-callee
+class P {
+	static function f(a:Int, b:String) return b + a;
+	static function main() {
+		trace(f.bind(1, "a", 2)());
+		f.bind("x");
+		switch ("q") { case ~/a/.match(_) => true: case _: }
+		~/b/.match(1);
+	}
+}
+
+--- a-host-parameter-inside-its-own-argument
+abstract P1<T>(Array<T>) from Array<T> {
+	public function new(a) this = a;
+	public function map<U>(f:T->U):P1<U> return new P1([for (x in this) f(x)]);
+	public function many():P1<Array<T>> return new P1([this]);
+	public static function st<V>(p:P1<V>):P1<V> return p;
+	public function a(r:P1<Array<T>>) { $type(r.map); $type(r.map(xs -> 1)); return st(r); }
+}
+class Q<T> {
+	public function new() {}
+	public function map<U>(f:T->U):Q<U> return null;
+	public function a(r:Q<Array<T>>) { $type(r.map); return r.map(xs -> xs[0]); }
+	public function z<T2>(o:Q<T2>):Q<T2> { var q = new Q<Q<T2>>(); $type(q.z); return o; }
+}
+class P { static function main() { $type(new P1([1]).a(new P1([[2]]))); $type(new Q<Int>().a(null)); } }
+
+--- a-forced-inline-of-a-method-a-later-class-overrides
+class P { static function main() { var i:haxe.io.Input = null; trace(inline i.readByte()); new haxe.io.BytesInput(null); } }
+
+--- a-forced-inline-check-waits-for-typing
+class A { public function new() {} public function f() return 1; }
+class P { static function main() { var a = new A(); trace(inline a.f()); var n:Int = "x"; } }
+class Q extends A { override function f() return 3; }
+
+--- a-constraint-s-resolve-method-is-not-tried
+abstract R(Dynamic) from Dynamic { @:resolve function get(n:String):Int return n.length; }
+class P { static function c<T:R>(x:T):Int return x.anything; static function main() { trace(c(3)); } }

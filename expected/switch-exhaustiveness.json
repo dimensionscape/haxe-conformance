@@ -13,5 +13,8 @@
 	"an-ident-naming-a-local-still-captures": "",
 	"a-conflicting-or-pattern-binding-is-still-rejected": "P.hx:2: characters 69-70 : Variable v must appear exactly once in each sub-pattern",
 	"a-compatible-or-pattern-binding-is-usable": "",
-	"an-exhaustive-switch-as-a-value": ""
+	"an-exhaustive-switch-as-a-value": "",
+	"a-final-underscore-covers-the-arguments-left": "",
+	"a-final-underscore-past-the-last-argument": "P.hx:2: characters 57-64 : Too many arguments",
+	"too-few-arguments-without-an-underscore": "P.hx:2: characters 57-61 : Not enough arguments"
 }

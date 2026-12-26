@@ -177,3 +177,67 @@ class P {
 	}
 }
 
+--- deprecated-uses-warn-over-the-whole-access
+class A {
+	@:deprecated("mth") public static function mth() return 5;
+	@:deprecated("iv") public static inline var IV = 3;
+	@:deprecated("ivs") public static inline var S = "s";
+	@:deprecated("ifn") public static inline function ifn() return 4;
+	@:deprecated("fin") public static final FIN = 5;
+	static inline var IV2 = IV;
+	public function new() {}
+	@:deprecated("imem") public inline function imem(a:Int) return a + 1;
+}
+class B {
+	static function __init__() { A.mth(); }
+	static var f = A.mth();
+	static function d(a:Int) return a;
+	public static function r() { d(A.IV); return A.S + "b"; }
+}
+class P {
+	static function main() {
+		B.r();
+		var o = { a: A.IV, b: [A.IV, 2] };
+		trace(o, A.IV + 1, -A.IV, A.IV == 3, 'x${A.S}y', A.ifn(), A.FIN, new A().imem(3));
+		if (A.IV == 3) trace("t") else trace("f");
+		for (i in 0...A.IV) trace(i);
+		var fl:Float = A.IV;
+		var g = A.ifn;
+		trace([0, 1, 2, 3][A.IV], A.S.length, fl);
+	}
+}
+
+--- deprecated-property-warns-over-the-whole-access
+class C {
+	public function new() {}
+	@:deprecated("x") public var x(get, set):Int;
+	inline function get_x() return 1;
+	inline function set_x(v:Int) return v;
+	@:deprecated("y") public static var y(get, set):Int;
+	static function get_y() return 1;
+	static function set_y(v) return v;
+	@:deprecated("fld") public var fld(default, null):Int = 5;
+	public function self() { return x + fld; }
+}
+class P {
+	static function main() {
+		var c = new C();
+		c.x = 1;
+		c.x += 2;
+		c.x++;
+		C.y = c.x;
+		C.y++;
+		trace(C.y, c.fld);
+	}
+}
+
+--- deprecated-pattern-warns-during-typing
+class A { @:deprecated("iv") public static inline var IV = 3; @:deprecated("mth") public static function mth() return 5; }
+enum abstract E(Int) { @:deprecated("eav") var EAV = 1; var OK = 2; }
+class P {
+	static function main() {
+		A.mth();
+		trace(switch (3) { case A.IV: "a"; case _: "b"; });
+		var x = switch (cast 1 : E) { case EAV: 1; case OK: 2; }
+	}
+}

@@ -2801,3 +2801,101 @@ class P {
 		return macro null;
 	}
 }
+
+--- property-deprecation-reaches-its-accessors + --macro MPROP.init()
+class C {
+	public function new() {}
+	@:deprecated("own") public var own(get, set):Int;
+	function get_own() return 2;
+	@:keep function set_own(v:Int) return v;
+	@:deprecated("st") public static var st(get, never):Int;
+	static function get_st() return 3;
+	@:deprecated("inl") public var inl(get, never):Int;
+	inline function get_inl() return 4;
+	@:deprecated("fset") public var fset(default, set):Int = 5;
+	function set_fset(v) return fset = v;
+	@:deprecated public var bare(get, never):Int;
+	@:deprecated("mine") function get_bare() return 6;
+}
+class P { static function main() {} }
+
+--- property-deprecation-reaches-an-inherited-accessor + --macro MPROP.init()
+class Z0 { function get_p() return 1; }
+class Z1 extends Z0 { override function get_p() return 2; }
+class Z2 extends Z1 { @:deprecated("z2") public var p(get, never):Int; }
+class Z3 extends Z2 { override function get_p() return 3; }
+class Z4 extends Z1 {
+	@:deprecated("z4") public var p(get, never):Int;
+	public function new() {}
+	override function get_p() return 4;
+}
+class P { static function main() { trace(new Z4().p); } }
+
+--- interface-property-accessors + --macro MPROP.init()
+interface A0 { var p(get, set):Int; var q(get, never):Int; }
+interface B0 extends A0 { @:deprecated("b") var p(get, set):Int; var r(get, set):Int; }
+interface C0 { function get_t():Int; function set_t(v:Int):Int; }
+interface D0 extends C0 { @:deprecated("d") var t(get, set):Int; @:deprecated("u") var u(get, never):Int; function get_u():Int; }
+class P { static function main() {} }
+
+--- interface-property-accessors-of-a-super-interface + --macro MPROP.init()
+interface I { var ip(get, never):Int; }
+interface K extends I { @:deprecated("k") var ip(get, never):Int; }
+interface J { function get_jp():Int; }
+interface L extends J { @:deprecated("l") var jp(get, never):Int; }
+class X implements K implements L {
+	public function new() {}
+	public var ip(get, never):Int;
+	public var jp(get, never):Int;
+	public function get_ip() return 1;
+	public function get_jp() return 2;
+}
+class P { static function main() { var k:K = new X(); var l:L = new X(); trace(k.ip, l.jp); } }
+
+--- abstract-class-interface-accessors + --macro MPROP.init()
+abstract class Ab implements Ia { public var p(get, never):Int; public function use() return this.p; }
+interface Ia { var p(get, never):Int; }
+interface Ib { var d(dynamic, never):Int; @:deprecated("e") var e(get, dynamic):Int; }
+class Im extends Ab { public function new() {} function get_p() return 1; }
+class P { static function main() { var i:Ia = new Im(); trace(i.p); } }
+
+--- abstract-class-implicit-interface-fields + --macro MPROP.init()
+interface Ia { var p(get, never):Int; var q(get, set):Int; function m():Int; }
+abstract class Ab implements Ia {
+	public var p(get, never):Int;
+	public var q(get, set):Int;
+	public function use() return get_p() + this.p + this.q;
+}
+class Im extends Ab {
+	public function new() {}
+	function get_p() return 1;
+	function get_q() return 2;
+	function set_q(v:Int) return v;
+	public function m() return 3;
+}
+class P { static function main() { var i:Ia = new Im(); trace(i.p, i.q = 4, i.m(), new Im().use()); } }
+
+--- property-deprecation-reaches-an-abstract-accessor + --macro MPROP.init()
+abstract class Base { public abstract function get_v():Int; }
+abstract class Mid extends Base { @:deprecated("mid") public var v(get, never):Int; }
+class Leaf extends Mid { public function new() {} public function get_v() return 5; }
+class P { static function main() { trace(new Leaf().v); var m:Mid = new Leaf(); trace(m.v, m.get_v()); } }
+
+--- second-build-adds-a-mistyped-accessor + --macro MPROP.init()
+@:build(MPROP.first()) @:build(MPROP.mistyped()) class C {
+	public function new() {}
+	@:deprecated("own") public var o(get, never):Int;
+	function get_o() return 1;
+}
+class P { static function main() { var c = new C(); trace(c.a, c.o); } }
+
+--- second-build-adds-a-property-without-its-accessor + --macro MPROP.init()
+@:build(MPROP.first()) @:build(MPROP.missing()) class C {
+	public function new() {}
+	@:deprecated("own") public var o(get, never):Int;
+	function get_o() return 1;
+}
+class P { static function main() { var c = new C(); trace(c.a, c.o); } }
+
+--- get-resources-lists-the-command-line-ones + --resource MB.hx@file --macro MPROP.resources()
+class P { static function main() {} }

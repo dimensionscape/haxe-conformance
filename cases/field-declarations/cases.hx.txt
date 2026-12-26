@@ -189,3 +189,77 @@ class P {
 		var b:B<String> = null;
 	}
 }
+
+--- inherited-accessor-of-another-type
+class Par { public function new() {} function get_inh():String return "1"; }
+class C extends Par { public var inh(get, never):Int; }
+class P { static function main() { trace(new C().inh); } }
+
+--- inherited-accessor-through-type-arguments
+class Par<T> { public function new() {} var v:T; function get_inh():T return v; }
+class C extends Par<Int> { public var inh(get, never):Int; }
+class D extends Par<Int> { public var inh(get, never):String; }
+class P { static function main() { trace(new C().inh, new D().inh); } }
+
+--- interface-accessor-of-another-type
+class Par { public function new() {} function get_inh():String return "1"; }
+class C extends Par { public var inh(get, never):Int; }
+interface J { var jp(get, never):Int; function get_jp():String; }
+class P { static function main() { trace(new C().inh); } }
+
+--- first-mistyped-accessor-ends-the-compile
+class C {
+	public var a(get, never):Int;
+	function get_a():String return "1";
+	public var b(get, set):Int;
+	function get_b():String return "1";
+	function set_b(v:String):Int return 1;
+}
+class P { static function main() {} }
+
+--- last-class-reports-its-accessor-first
+class C { public function new() {} public var a(get, never):Int; function get_a():String return "1"; }
+class D { public function new() {} public var a(get, never):Int; function get_a():String return "1"; }
+class P { static function main() { var x:Int = "s"; trace(new C().a, new D().a); } }
+
+--- abstract-static-accessor-for-a-member-property
+abstract R(Int) {
+	@:deprecated("rp") var p(get, never):Int;
+	static function get_p():Int return 1;
+}
+class P { static function main() {} }
+
+--- macro-accessors-report-in-delay-order
+class C {
+	public var a(get, never):Int;
+	macro function get_a();
+	public var b(get, set):Int;
+	macro function get_b();
+	macro function set_b(v);
+	public static var s(get, never):Int;
+	static macro function get_s();
+	public var z(get, never):Int;
+	macro function get_z();
+}
+class D { public var a(get, set):Int; macro function get_a(); macro function set_a(v); }
+class P { static function main() {} }
+
+--- public-fields-reach-a-subclass-static-but-not-a-private-one
+@:publicFields class Base<T> { var x:T; static var bs = 1; function new() {} }
+class Mid<T> extends Base<T> { static function ms() return 2; private static var priv = 3; private static function pf() {} }
+class Leaf extends Mid<Int> {
+	static var a(get, never):Int;
+	static function get_a() return 5;
+	static inline function b() return 6;
+	static final c = 7;
+	function m() return 8;
+	function new() super();
+}
+class P {
+	static function main() {
+		var l = new Leaf();
+		trace(Base.bs, Mid.ms(), Leaf.a, Leaf.get_a(), Leaf.b(), Leaf.c, l.m());
+		trace(Mid.priv);
+		Mid.pf();
+	}
+}

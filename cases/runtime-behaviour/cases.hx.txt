@@ -350,3 +350,117 @@ field access on null
 class P { static function main() { sys.io.File.saveContent("stat-t.txt", "x"); var t = sys.FileSystem.stat("stat-t.txt").mtime.getTime(); Sys.println(t != Math.ffloor(t / 1000) * 1000); } }
 ===
 true
+
+--- public-fields-reach-a-subclass-static-and-constructor
+@:publicFields class Base { static var inner = "b"; function new() {} }
+class Mid extends Base {
+	static function sf() return "sf";
+	static var sv = "sv";
+	static var sp(get, never):String;
+	static function get_sp() return "sp";
+	var mv = "mv";
+	function mf() return "mf";
+}
+class Leaf extends Mid { static inline var si = "si"; static final fin = "fin"; }
+class NewOnly extends Base { function new() super(); }
+class P {
+	static function main() {
+		Sys.println([Mid.sf(), Mid.sv, Mid.sp, Leaf.si, Leaf.fin].join(" "));
+		var m = new Mid();
+		Sys.println(m.mv + " " + m.mf());
+		new NewOnly();
+	}
+}
+===
+sf sv sp si fin
+mv mf
+
+--- macro-added-resource-is-in-the-program
+class P {
+	static macro function add(name:String, hex:String) {
+		haxe.macro.Context.addResource(name, haxe.io.Bytes.ofHex(hex));
+		return macro null;
+	}
+	static function main() {
+		add("b", "00ff8041");
+		add("a", "c3a9");
+		for (n in haxe.Resource.listNames()) Sys.println(n + " " + haxe.Resource.getBytes(n).toHex());
+		haxe.Resource.getBytes("a").set(0, 0);
+		Sys.println(haxe.Resource.getBytes("a").toHex() + " " + haxe.Resource.getString("a").length);
+		Sys.println(haxe.Resource.getBytes("none"));
+	}
+}
+===
+b 00ff8041
+a c3a9
+c3a9 1
+null
+
+--- final-underscore-matches-the-rest
+enum E { A(a:Int, b:Int, c:Int); B(a:Int, ?b:Int, ?c:Int); C(a:Int); }
+class P {
+	static function f(e:E) return switch (e) { case A(x, _): "A" + x; case B(1): "B1"; case B(x, _): "B" + x; case C(_): "C"; }
+	static function g(e:E) return switch (e) { case A(_, 2, _) | C(_): 1; case A(_): 2; case B(_, _): 3; }
+	static function main() for (e in [A(1, 2, 3), A(3, 4, 5), B(1), B(4, 5), B(6, 7, 8), C(9)]) Sys.println(f(e) + " " + g(e));
+}
+===
+A1 1
+A3 2
+B1 3
+B4 3
+B6 3
+C 1
+
+--- parameterized-abstract-calls-itself-at-another-type
+abstract L<T>(Array<T>) {
+	public function new(a) this = a;
+	public function map<U>(f:T->U):L<U> return new L([for (x in this) f(x)]);
+	public function many():L<Array<T>> return new L([this]);
+	public function lengths():L<Int> { final r:L<T> = new L(this); return r.many().map(xs -> xs.length); }
+	public function nest():L<L<T>> { var n:L<L<T>> = new L([new L(this)]); return n.map(x -> x.map(y -> y)); }
+	public function show() return this.toString();
+}
+class P { static function main() { Sys.println(new L([1, 2]).lengths().show()); Sys.println(new L(["a"]).nest().map(l -> l.show()).show()); } }
+===
+[2]
+[[a]]
+
+--- compound-assignment-through-a-resolve-pair
+abstract D(Array<String>) {
+	public function new() this = [];
+	@:op(a.b) function get(n:String):Int { this.push("get " + n); return this.length; }
+	@:op(a.b) function set(n:String, v:Int):Int { this.push("set " + n + v); return v; }
+	public function log() return this;
+}
+class P {
+	static var calls = 0;
+	static var one = new D();
+	static function d() { calls++; return one; }
+	static function main() {
+		var o = new D(); o.q += 2; var z = o.q *= 3; Sys.println(z + " " + o.log());
+		d().w -= 1; Sys.println(calls + " " + one.log());
+	}
+}
+===
+9 [get q,set q3,get q,set q9]
+2 [get w,set w0]
+
+--- fields-of-a-constrained-type-parameter
+using P.Ext;
+class Ext {
+	public static function twice(i:Int):Int return i * 2;
+	public static function same<T>(i:T):T return i;
+}
+abstract R(Dynamic) from Dynamic {
+	@:resolve function get(n:String):Int return n.length;
+	public function own() return "own";
+}
+class P {
+	static function ext<T:Int>(x:T):Int return x.twice();
+	static function keep<T:Int>(x:T):T return x.same();
+	static function own<T:R>(x:T):String return x.own();
+	static function dyn<T:R>(x:T):Dynamic return untyped x.anything;
+	static function main() Sys.println(ext(3) + " " + keep(4) + " " + own({}) + " " + dyn({ anything: "x" }));
+}
+===
+6 4 own x
