@@ -176,7 +176,7 @@ class Runner {
 	static function produce(c:Case, dir:String, exe:String, tag:String, o:Options):String {
 		var f = c.family;
 		var out = Path.join([dir, "out.js"]);
-		if (FileSystem.exists(out)) FileSystem.deleteFile(out);
+		remove(out);
 		var args = (f.chdir ? [] : ["--cwd", dir]).concat([for (a in f.args.concat(c.args)) subst(a, c, dir, out)]);
 		var env = new Map<String, String>();
 		if (o.std != null) env.set("HAXE_STD_PATH", o.std);
@@ -190,18 +190,31 @@ class Runner {
 				if (!Lambda.has(f.args, "$out")) return said;
 				if (!FileSystem.exists(out)) return "<compile failed>\n" + said;
 				var run = Exec.run("node", [out], env);
-				FileSystem.deleteFile(out);
+				remove(out);
 				return run.timedOut ? "<timed out after " + Exec.timeout + "s>" : normalize(run.output, dir, o.std);
 			case _:
 				if (!FileSystem.exists(out)) return "<nothing generated>\n" + said;
 				var text = generated(out, dir, o.std);
-				FileSystem.deleteFile(out);
+				remove(out);
 				return text;
 		}
 	}
 
-	/** A generated file as text, or as hex when it holds a NUL byte. */
+	static function remove(path:String) {
+		if (!FileSystem.exists(path)) return;
+		if (FileSystem.isDirectory(path)) Exec.removeTree(path); else FileSystem.deleteFile(path);
+	}
+
+	/**
+		A generated file as text, or as hex when it holds a NUL byte. A folder is every file in it, by
+		name and each under its own.
+	**/
 	static function generated(path:String, dir:String, std:Null<String>):String {
+		if (FileSystem.isDirectory(path)) {
+			var names = FileSystem.readDirectory(path);
+			names.sort(Reflect.compare);
+			return [for (n in names) "== " + n + "\n" + generated(Path.join([path, n]), dir, std)].join("\n");
+		}
 		var bytes = File.getBytes(path);
 		for (i in 0...bytes.length) if (bytes.get(i) == 0) return bytes.toHex();
 		return normalize(bytes.toString(), dir, std);
@@ -210,6 +223,7 @@ class Runner {
 	static function subst(a:String, c:Case, dir:String, out:String):String {
 		if (a == "$module") return c.module;
 		if (a == "$out") return out;
+		if (a.startsWith("$out/")) return out + a.substr(4);
 		if (a.indexOf("$FILEJSON") >= 0) return a.replace("$FILEJSON", caseFile(c, dir).split("\\").join("\\\\"));
 		if (a.indexOf("$FILE") >= 0) return a.replace("$FILE", caseFile(c, dir));
 		return a;

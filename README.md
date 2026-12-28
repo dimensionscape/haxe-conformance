@@ -59,10 +59,10 @@ A family is a directory under `cases/` holding `family.json`, `cases.hx.txt` and
 | --- | --- |
 | `name` | The family name |
 | `oracle` | `haxe` (Haxe 4.3.7's result), `expected` (the case's own `===` block), `self` (two compiles of the same case) |
-| `kind` | `compile-diff` (compiler output), `run` (program output), `emit-diff` (generated file), `compile-twice` |
+| `kind` | `compile-diff` (compiler output), `run` (program output), `emit-diff` (generated file, or every file of a generated folder), `compile-twice` |
 | `cost` | `quick`, `medium`, `slow` |
 | `module` | The module a case is written as, default `P` |
-| `args` | Compiler arguments; `$module`, `$out`, `$FILE` and `$FILEJSON` are substituted |
+| `args` | Compiler arguments; `$module`, `$out`, `$FILE` and `$FILEJSON` are substituted; `$out/name` is a file in a folder of the output |
 | `chdir` | Run the compiler in the case directory instead of passing `--cwd` |
 | `live` | Cases whose result depends on the machine; they are compared with the `haxe` on `PATH` |
 
@@ -85,7 +85,7 @@ Results are compared after normalizing line endings, display timestamps, the cas
 (`$CASE`) and the standard library path (`$STD`).
 
 The recordings were made with hxjava 4.2.0 installed, which the cases that select the JVM target
-need.
+need. The cases that select the C++ target need hxcpp; no C++ compiler is run.
 
 To move to a newer Haxe, replace `tests/` with the `tests/` directory of that release and record
 again.
