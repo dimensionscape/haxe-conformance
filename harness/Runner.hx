@@ -202,7 +202,7 @@ class Runner {
 
 	static function remove(path:String) {
 		if (!FileSystem.exists(path)) return;
-		if (FileSystem.isDirectory(path)) Exec.removeTree(path); else FileSystem.deleteFile(path);
+		if (FileSystem.isDirectory(path)) Exec.removeTree(path); else Exec.removeFile(path);
 	}
 
 	/**

@@ -167,9 +167,27 @@ class Exec {
 		if (!FileSystem.exists(dir)) return;
 		for (entry in FileSystem.readDirectory(dir)) {
 			var p = Path.join([dir, entry]);
-			if (FileSystem.isDirectory(p)) removeTree(p); else FileSystem.deleteFile(p);
+			if (FileSystem.isDirectory(p)) removeTree(p); else removeFile(p);
 		}
-		FileSystem.deleteDirectory(dir);
+		insist(() -> FileSystem.deleteDirectory(dir));
+	}
+
+	public static function removeFile(path:String)
+		insist(() -> FileSystem.deleteFile(path));
+
+	/**
+		Windows deletes nothing that is open in another process, such as a virus scanner, or a compiler
+		that another job started while this one was reading the file. Tries for ten seconds.
+	**/
+	static function insist(remove:() -> Void) {
+		var end = Sys.time() + 10;
+		while (true) {
+			try {
+				remove();
+				return;
+			} catch (e:Dynamic) if (!isWindows || Sys.time() > end) throw e;
+			Sys.sleep(0.05);
+		}
 	}
 
 	public static function copyTree(from:String, to:String) {
