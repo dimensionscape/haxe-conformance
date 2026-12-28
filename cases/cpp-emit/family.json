@@ -1,0 +1,36 @@
+{
+	"name": "cpp-emit",
+	"oracle": "haxe",
+	"kind": "emit-diff",
+	"cost": "medium",
+	"module": "P",
+	"args": [
+		"-cp",
+		".",
+		"--main",
+		"$module",
+		"--cpp",
+		"$out",
+		"-D",
+		"no-compilation"
+	],
+	"live": [
+		"function-code-metas",
+		"function-code-metas-in-a-debug-build",
+		"native-gen-classes",
+		"include-prefix",
+		"an-implicit-super-call",
+		"a-switch-over-an-abstract-of-an-enum",
+		"an-inlined-body-s-branches",
+		"an-inlined-body-that-ends-in-one-value",
+		"a-field-of-a-constrained-monomorph",
+		"an-omitted-argument-of-an-inlined-extension",
+		"a-variable-with-its-own-declaration",
+		"a-member-renamed-to-a-c-keyword",
+		"a-member-renamed-to-a-c-keyword-with-a-write-barrier",
+		"a-renamed-property",
+		"the-slot-numbers-of-private-interfaces",
+		"how-a-script-passes-each-type",
+		"how-a-script-passes-a-nullable-abstract"
+	]
+}

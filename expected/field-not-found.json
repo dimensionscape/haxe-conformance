@@ -32,5 +32,9 @@
 	"for-loop-iterator-without-next": "P.hx:2: characters 46-58 : NoNext has no field iterator",
 	"dot-path-chain-misses": "P.hx:1: characters 54-58 : Class<haxe.ds.StringMap> has no field nope\nP.hx:1: characters 60-73 : Type not found : haxe.nope.Foo",
 	"a-miss-inside-a-call-argument": "P.hx:1: characters 49-50 : Class<Q> has no field a\nP.hx:1: characters 53-54 : Class<Q> has no field b",
-	"an-instance-miss-inside-a-call-argument": "P.hx:1: characters 92-93 : Q has no field a\nP.hx:1: characters 96-97 : Q has no field b"
+	"an-instance-miss-inside-a-call-argument": "P.hx:1: characters 92-93 : Q has no field a\nP.hx:1: characters 96-97 : Q has no field b",
+	"suggestions-for-a-missing-field": "P.hx:2: characters 38-41 : Class<X> has no field foo (Suggestions: food, fooc, foob, fooa)\nP.hx:2: characters 47-51 : Class<X> has no field fooz (Suggestions: food, fooc, foob, fooa)\nP.hx:2: characters 61-65 : X has no field inst (Suggestions: inst3, inst2, inst1)\nP.hx:2: characters 106-109 : { zed3 : Int, zed2 : Int, zed1 : Int } has no field zed (Suggestions: zed3, zed2, zed1)",
+	"suggestions-through-parents-and-structures": "P.hx:5: characters 44-49 : C has no field meth6 (Suggestions: meth5, meth2, meth1)\nP.hx:5: characters 63-66 : AB has no field m3x (Suggestions: m1x, m2x)\nP.hx:5: characters 82-86 : I2 has no field abc4 (Suggestions: abc3, abc2, abc1)\nP.hx:5: characters 94-100 : String has no field charAd (Suggestion: charAt)\nP.hx:5: characters 109-114 : Array<Int> has no field lengt (Suggestion: length)",
+	"a-missing-field-of-a-constrained-monomorph": "P.hx:2: characters 74-78 : Null<Unknown<0> : Comp> has no field nope\nP.hx:2: characters 93-99 : Null<Unknown<0> : Comp> has no field boundz\nP.hx:2: characters 117-122 : Null<Unknown<0> : Comp> has no field nope2",
+	"a-constrained-monomorph-finds-no-extension": "P.hx:4: characters 91-94 : Null<Unknown<0> : Comp> has no field ext\nP.hx:4: characters 118-122 : Null<Unknown<0> : Comp> has no field ext2"
 }

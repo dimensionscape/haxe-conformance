@@ -2899,3 +2899,46 @@ class P { static function main() { var c = new C(); trace(c.a, c.o); } }
 
 --- get-resources-lists-the-command-line-ones + --resource MB.hx@file --macro MPROP.resources()
 class P { static function main() {} }
+
+--- a-build-macro-sees-an-empty-class
+class P0 { public function m() {} public var dup:Int; public function new() {} }
+@:build(MBR.add("one")) @:build(MBR.see("two")) @:build(MBR.add("three")) class A extends P0 { var a:Int; static var sa:Int; override function m() {} public function new() { super(); } }
+@:build(MBR.see("dropA")) @:build(MBR.drop("dropB", "dup")) class R extends P0 { var dup:Int; var z:Int; }
+@:autoBuild(MBR.add("auto")) class Au { public function new() {} }
+@:build(MBR.add("own")) class AuS extends Au { var q:Int; }
+class P { static function main() { new A(); new R(); new AuS(); } }
+
+--- a-build-that-reaches-its-own-subclass
+class P { static function main() { new mbr.B(1); } }
+
+--- a-build-that-reaches-a-subclass-of-its-subclass
+class P { static function main() { new mbr.F(1); new mbr.C(1); } }
+
+--- a-function-expression-without-a-kind
+@:build(MBR.nullKind()) class P { static function main() { $type(z); } }
+
+--- a-capture-named-like-an-instance-field
+class Px { public var e:Int = 3; public static var s:Int = 1; public function new() {} }
+enum En { X(e:Px); Y(s:Px); }
+class P {
+	static macro function m() { var v:En = X(new Px()); return switch (v) { case X(e): macro $v{e.e}; case Y(s): macro $v{s.e}; } }
+	static function main() { trace(m()); }
+}
+
+--- add-metadata-to-the-classes-loaded-first + --macro "addMetadata('@:build(MBR.see(\"m\"))','haxe.EnumTools')" --macro "addMetadata('@:build(MBR.see(\"m\"))','StringTools')" --macro "addMetadata('@:build(MBR.see(\"m\"))','P')"
+class P { static function main() { trace(StringTools.trim(" a ")); } }
+
+--- remove-a-field-of-a-class-loaded-first + --macro "removeField('StringTools','trim',true)"
+class P { static function main() { StringTools.trim(" a "); } }
+
+--- set-the-type-of-a-field-of-a-class-loaded-first + --macro "setFieldType('StringTools','MAX_SURROGATE_CODE_POINT','Float',true)" --macro "setFieldType('haxe.EnumTools','getName','Int',true)"
+class P { static function main() { $type(@:privateAccess StringTools.MAX_SURROGATE_CODE_POINT); $type(haxe.EnumTools.getName); } }
+
+--- a-field-s-expression-runs-the-waiting-builds
+@:build(MEX.exprs("mbr.X")) class P { static function main() {} }
+
+--- an-error-in-a-body-a-macro-asks-for
+@:build(MEX.exprs("mbr.Y")) class P { static function main() {} }
+
+--- the-expressions-of-an-abstract-s-operators
+@:build(MEX.exprs("mbr.Z")) class P { static function main() {} }

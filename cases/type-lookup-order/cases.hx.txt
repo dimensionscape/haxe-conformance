@@ -12,3 +12,8 @@ class P { static function main() { ImpFirst.f(); } }
 
 --- control-the-root-sib-does-not-type
 class P { static function main() { trace(Sib.v); } }
+
+--- a-module-s-type-through-wildcard-imports
+import pksub.*;
+import pksub2.*;
+class P { static function main() { var a:Def.Data = new Def.Data(); $type(a); $type(Def.Data.v); $type(Def.Other.v); var x:Def.Other = null; $type(x); var y:SubTop.Dt = null; $type(y); } }

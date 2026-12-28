@@ -367,3 +367,37 @@ class P { static function main() {} public static macro function f(s:String, ?n:
 
 --- init-macro-checks-a-macro-method-s-arguments + --main P --macro "P.f(1)" --no-output
 class P { static function main() {} public static macro function f(s:String, ?n:Int, ?b:Bool):haxe.macro.Expr return macro null; }
+
+--- a-cwd-lasts-past-next + --cwd sub --main InSub --interp --next --main InSub --interp
+class P {}
+
+--- absolute-path-through-a-class-path + -D absolute-path -cp ./sub/../sub --main InSub --interp
+class P {}
+
+--- a-second-cpp-build-leaves-its-files-alone + --main P --cpp o -D no-compilation --next --main P -D step1 --interp --next --main P --cpp o -D no-compilation --next --main P -D step2 --interp
+class P {
+	static function main() {
+		#if sys
+		var all = [];
+		function walk(d:String) for (n in sys.FileSystem.readDirectory(d)) {
+			var f = d + "/" + n;
+			if (sys.FileSystem.isDirectory(f)) walk(f) else all.push(f + " " + sys.FileSystem.stat(f).mtime.getTime());
+		}
+		walk("o"); all.sort(Reflect.compare);
+		#if step1 sys.io.File.saveContent("t.txt", all.join("|")); Sys.sleep(1.2); #end
+		#if step2 var old = sys.io.File.getContent("t.txt").split("|"); trace([for (f in all) if (old.indexOf(f) < 0) f.split(" ")[0]]); #end
+		#end
+	}
+}
+
+--- no-deprecation-warnings-reaches-the-macro-context + --main P -D no-deprecation-warnings --no-output
+class P { static function main() { trace(MacWarn.m()); } }
+
+--- a-warning-switched-off-in-the-macro-context + --main P -w -WDeprecated --no-output
+class P { static function main() { trace(MacWarn.m()); } }
+
+--- dce-debug + --main P --js p.js -dce full -D dce-debug
+class U { public static function a() {} public static function b() {} public var z:Int; }
+interface I { function q():Void; }
+class K implements I { public function new() {} public function q() {} public function r() {} @:keep function kk() {} }
+class P { static var st = 4; static function main() { U.a(); var i:I = new K(); i.q(); trace(st); } }

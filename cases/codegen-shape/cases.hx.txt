@@ -329,3 +329,49 @@ class P {
 	static function k(x:String):String { trace(x); return x; }
 	static function main() { var a = [k("a") => k("1"), k("b") => k("2"), k("c") => k("3")]; trace(a["b"]); }
 }
+
+--- exposed-names-come-newest-first
+@:expose("a.b.X") class X { @:expose("c.F") public static function f() {} @:expose("a.G") public static function g() {} }
+@:expose("c.d.Y") class Y {}
+@:expose("a.Z") class Z { @:expose("e.H") static function h() {} }
+@:expose("c.W") class W {}
+class P { static function main() {} }
+
+--- a-statement-without-an-effect-stays
+class P { static function main() { var i = Std.random(3); var s = switch (i) { case 0: "a"; case 1: null; default: "c"; } if (null != s) {} var t = i + 1; t; if (t == 2) {} var u = i == 0 ? 1 : 2; u == 1; } }
+
+--- a-statement-without-an-effect-under-the-analyzer + -D analyzer-optimize
+class P { static function main() { var i = Std.random(3); var s = switch (i) { case 0: "a"; case 1: null; default: "c"; } if (null != s) {} var t = i + 1; t; if (t == 2) {} var u = i == 0 ? 1 : 2; u == 1; } }
+
+--- a-map-field-given-as-an-iterable
+using P.Ext;
+class Ext {
+	public static inline function each<T>(it:Iterable<T>, f:T->Void) { for (x in it) f(x); }
+	public static inline function cnt<T>(it:Iterable<T>):Int { var n = 0; var i = it.iterator(); while (i.hasNext()) { i.next(); n++; } return n; }
+}
+class P {
+	var m:Map<String, Int> = ["a" => 1];
+	function new() {}
+	function run() { m.each(x -> trace(x)); trace(m.cnt()); this.m.each(function(x) trace(x)); }
+	static function main() { new P().run(); }
+}
+
+--- a-direct-inline-call-s-omitted-arguments
+class P {
+	static inline function rec(x:Int, ?y:Int):Int { return x == 0 ? 1 : rec2(x - 1); }
+	static function rec2(x:Int, ?y:Int):Int { return rec(x) + 1; }
+	static inline function self(x:Int, ?y:Int):Int return x == 0 ? 0 : self(x - 1);
+	static function main() { trace(rec(3)); trace(self(2)); }
+}
+
+--- an-object-literal-for-an-abstract-over-a-struct-init-class
+@:structInit class CI { public var value:Int; @:optional public var n:String; public function new(value:Int, ?n:String) { this.value = value; this.n = n; } }
+@:structInit class CJ { public var value:Int; public var q:Int = 3; }
+abstract Color(CI) from CI { public function v() return this.value; }
+@:forward abstract CC(CJ) from CJ to CJ {}
+abstract Two(Dynamic) from CI from CJ {}
+abstract Mix(Dynamic) from CI from String from Int {}
+class P {
+	static function f(c:Color, ?d:CC) trace(c.v());
+	static function main() { var c:Color = {value: 3}; f(c); f({value: 4, n: "a"}); f({value: 1}, {value: 3}); var m:Mix = {value: 3}; trace(m); var n:Null<Color> = {value: 5}; trace(n); var arr:Array<Color> = [{value: 1}, {value: 2}]; trace(arr); }
+}

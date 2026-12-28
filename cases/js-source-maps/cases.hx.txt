@@ -1,0 +1,16 @@
+--- the-omitted-arguments-of-an-inlined-call
+using P.Ext;
+class Ext {
+	public static inline function opt(s:String, ?a:Int, b:String = "q"):String return s + a + b;
+	public static function nopt(s:String, ?a:Int, b:String = "q"):String return s + a + b;
+}
+abstract Ab(Int) {
+	public inline function new(i) this = i;
+	public inline function m(?x:Int, y:Int = 4):Int { return this + x + y; }
+	public function nm(?x:Int, y:Int = 4):Int { return this + x + y; }
+}
+class P {
+	static inline function dir(?x:Int, y:Int = 4) return x + y;
+	static function main() { trace("a".opt());
+		trace("b".nopt()); trace(dir()); trace(inline "a".nopt()); trace(new Ab(1).m()); trace(new Ab(1).nm()); }
+}

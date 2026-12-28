@@ -177,3 +177,32 @@ class P {
 	@:generic static function f<T>(x:T):T return x;
 	static function main() { var s:String = f(1); }
 }
+
+--- a-return-inside-an-inlined-loop
+class P { static inline function f(x:Int):Int { while (true) { return x; } return 2; } static function main() { trace(f(Std.random(2))); } }
+
+--- a-bare-return-inside-an-inlined-switch
+class P { static inline function f(x:Int):Void { switch (x) { case 1: trace(1); return; case 2: trace(2); } } static function main() { f(Std.random(2)); } }
+
+--- a-return-inside-an-inlined-try
+class P { static inline function f(x:Int):Int { try { if (x == 1) return x; trace(3); } catch (e:Dynamic) { return 0; } return 1; } static function main() { trace(f(Std.random(2))); } }
+
+--- an-inline-call-of-a-function-with-an-early-return
+class P { static function f(x:Int):Int { while (x > 0) { return x; } return 2; } static function main() { trace(inline f(1)); } }
+
+--- a-full-switch-over-an-abstract-returns
+enum OI { GT; LT; EQ; }
+abstract Ord(OI) from OI to OI {}
+abstract Ord2(Ord) from Ord to Ord {}
+abstract BB(Bool) from Bool to Bool {}
+class P {
+	static function f(o:Ord):Int { switch (o) { case GT: return 1; case LT: return 2; case EQ: return 3; } }
+	static function f2(o:Ord2):Int { switch (o) { case GT: return 1; case LT: return 2; case EQ: return 3; } }
+	static function b(o:BB):Int { switch (o) { case true: return 1; case false: return 2; } }
+	static function main() { trace(f(GT), f2(LT), b(true)); }
+}
+
+--- an-unknown-constructor-in-a-pattern
+enum Ex { Aaaa1; Aaaa2(i:Int); }
+enum abstract EA(Int) { var First = 1; var Second = 2; }
+class P { static function main() { var e = Aaaa1; switch (e) { case Aaaa3: case _: } switch (e) { case aaaa1: trace(aaaa1); } var a:EA = First; switch (a) { case Seconds: case _: } switch (e) { case Aaaa2(Aaaa1) | Aaaa2(Bbb): case _: } } }

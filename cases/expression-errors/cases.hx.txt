@@ -409,3 +409,64 @@ class Q extends A { override function f() return 3; }
 --- a-constraint-s-resolve-method-is-not-tried
 abstract R(Dynamic) from Dynamic { @:resolve function get(n:String):Int return n.length; }
 class P { static function c<T:R>(x:T):Int return x.anything; static function main() { trace(c(3)); } }
+
+--- an-argument-error-inside-a-construction
+class Bar { public function new(i:Int, ?s:String) {} }
+class Baz { public function new(b:Bar, ?c:Baz) {} }
+abstract Ab(Int) { public function new(i:Int, ?s:String) this = i; }
+class P {
+	static function foo(b:Bar) {}
+	static function g(i:Int):Int return i;
+	static function h(?x:Int, s:String) return s;
+	static function ab(?a:Ab, ?i:Int) {}
+	static function main() {
+		foo(new Bar());
+		foo(new Bar(1, "a", 2));
+		foo(new Bar(g("a")));
+		new Baz(new Bar(1), new Baz(new Bar(1, 2)));
+		g(g(g("a")));
+		h(g("a"));
+		h(new Bar());
+		ab(new Ab("a"));
+		foo(new Bar(unk));
+		g(g(unk));
+	}
+}
+
+--- a-value-returned-from-a-void-function
+class P { static function a():Void { return untyped foo(1); } static function e():Void { return 1; } static function g(x:Dynamic):Void { return x; } static function main() { a(); e(); g(1); } }
+
+--- a-map-construction-given-arguments
+class P { static function g(i:Int) {} static function h(m:Map<String, Int>) {} static function main() { g(new Map("a")); h(new Map("a")); new Map(1, 2); } }
+
+--- a-variable-that-turns-out-void
+class P { static function v():Void {} static function main() { var b = null; b = v(); var c; c = v(); } static function late() { var i:Int = "a"; } }
+
+--- a-null-default-in-a-local-function
+class P { static function main() { function f(x:Float = null, y:Int = 3, ?z:Bool, ?q:Int = 4, s:String = null) { $type(x); $type(y); $type(z); $type(q); } $type(f); var g = function(x:Int = null) return x; $type(g); } }
+
+--- a-unary-operator-s-type-parameters
+abstract EU<T>(Int) { public inline function new(i) this = i; @:op(~A) static function bneg<T>(t:EU<T>):T return cast 5; @:op(-A) static function neg<T:EnumValue>(t:EU<T>):Array<T> return []; @:op(A++) public function inc():T return cast 7; }
+abstract Fl<T:EnumValue>(EU<T>) { public function new(i) this = new EU(i); public function bitNeg():T return ~this; }
+enum E { A; B; }
+class P { static function main() { var e = new EU<String>(1); $type(~e); $type(-(new EU<E>(2))); $type(e++); $type(new Fl<E>(1).bitNeg()); } }
+
+--- a-body-typed-on-demand
+class Pv { static var secret = 1; public static function pub(x:Int) return x; }
+class P {
+	static function id(x:Int) return x;
+	static function main() { trace(id(lazy())); untyped { lazy2(); } while (true) { loop1(); break; } @:privateAccess Pv.pub(priv() + Pv.secret); }
+	static function lazy() { var x:Int = "s"; return 1; }
+	static function lazy2() { var y:Int = "s"; return 1; }
+	static function loop1() { var z = { break; }; return 1; }
+	static function priv() { trace(Pv.secret); return 1; }
+}
+
+--- a-struct-init-literal-in-a-body-typed-on-demand
+typedef Ls = Array<SI>;
+@:structInit class SI { public var a:Int; public var b:String; }
+class P {
+	static function take(a:Array<Int>) return a;
+	static function main() { take([lazy().length]); }
+	static function lazy() { var l:Ls = [{a: 1, b: "x"}].concat([for (i in 0...3) {a: i, b: "z"}]); return l; }
+}

@@ -42,3 +42,38 @@ class P {
 		trace(f(1), Std.string({a: f(1, 2), b: [1, 2, 3]}));
 	}
 }
+
+--- the-older-format-with-no-cppia-ast + -D nocppiaast
+interface Shape { function area():Float; }
+interface Wide extends Shape {}
+class Square implements Wide { public function new() {} public function area():Float return 1; }
+class Holder<T, X:Shape, Y:String> {
+	public var x:X; public var y:Y; public var t:T;
+	public function new(x:X, y:Y, t:T) { this.x = x; this.y = y; this.t = t; }
+	public function get(x:X, y:Y):X return x;
+	public function all<Z:Shape>(z:Array<Z>, x:Array<X>):Array<Z> return z;
+}
+abstract Count(Int) from Int to Int {}
+abstract Over(Shape) from Shape to Shape {}
+abstract Bag<T>(Array<T>) from Array<T> {
+	@:to public function list():Array<T> return this;
+	@:from public static function one<T>(s:String):Bag<T> return [];
+	public function twice(i:Int):Int return (function():Int return plus(i))();
+	function plus(i:Int):Int return this.length + i;
+}
+class P {
+	static function sizes(a:cpp.Int64, b:cpp.UInt64, c:cpp.Float64, d:cpp.Int32, e:cpp.UInt8):cpp.Int64 return a;
+	static function nullable(a:Null<Int>, b:Null<UInt>, c:Null<Count>, d:Null<Bool>, ?e:Count, ?f:UInt):Null<Count> { var q:Null<Int> = a; return c; }
+	static function shape(s:Shape):Wide { var o:Over = new Square(); return new Square(); }
+	static function shapes(a:Array<Shape>, b:Array<Int>, c:Array<String>):Array<Shape> return a;
+	static function bag():Bag<Int> return [1, 2];
+	static function rest(r:haxe.Rest<Int>):haxe.Rest<Int> return r;
+	static function main():Void {
+		var h = new Holder(new Square(), "y", 1);
+		var d:Dynamic = [1]; var none:Null<UInt> = null;
+		h.get(new Square(), h.y); h.all([new Square()], [h.x]);
+		sizes(1, 2, 3, 4, 5); nullable(1, 2, 3, true); nullable(none, none, none, null);
+		shape(new Square()); shapes([new Square()], d, d); shapes(d, bag(), []); shapes([], rest(1, 2), []);
+		var b:Bag<Int> = "s"; b.twice(2);
+	}
+}

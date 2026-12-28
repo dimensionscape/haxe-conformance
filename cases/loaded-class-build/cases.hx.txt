@@ -1,0 +1,563 @@
+--- private-field
+class P {
+	static function main() {
+		new FPrivate();
+		trace(u1);
+	}
+}
+
+--- public-field
+class P {
+	static function main() {
+		new FPublic();
+		trace(u1);
+	}
+}
+
+--- static-field
+class P {
+	static function main() {
+		new FStatic();
+		trace(u1);
+	}
+}
+
+--- final-field
+class P {
+	static function main() {
+		new FFinal();
+		trace(u1);
+	}
+}
+
+--- field-with-value
+class P {
+	static function main() {
+		new FValue();
+		trace(u1);
+	}
+}
+
+--- field-used-in-constructor
+class P {
+	static function main() {
+		new FUsed();
+		trace(u1);
+	}
+}
+
+--- array-of-unknown
+class P {
+	static function main() {
+		new FArray();
+		trace(u1);
+	}
+}
+
+--- property
+class P {
+	static function main() {
+		new FProperty();
+		trace(u1);
+	}
+}
+
+--- packaged-unknown
+class P {
+	static function main() {
+		new FPackaged();
+		trace(u1);
+	}
+}
+
+--- method-argument
+class P {
+	static function main() {
+		new MArgument();
+		trace(u1);
+	}
+}
+
+--- method-result
+class P {
+	static function main() {
+		new MResult();
+		trace(u1);
+	}
+}
+
+--- constructor-argument
+class P {
+	static function main() {
+		new CArgument();
+		trace(u1);
+	}
+}
+
+--- superclass-field
+class P {
+	static function main() {
+		new Sub();
+		trace(u1);
+	}
+}
+
+--- implemented-interface-field
+class P {
+	static function main() {
+		new Impl();
+		trace(u1);
+	}
+}
+
+--- first-of-several
+class P {
+	static function main() {
+		new Two();
+		trace(u1);
+	}
+}
+
+--- through-a-field-type
+class P {
+	static function main() {
+		new Chain();
+		trace(u1);
+	}
+}
+
+--- packaged-class
+class P {
+	static function main() {
+		new pk.Fp();
+		new pk.Fp();
+		pk.Fp.sf();
+		trace(u1);
+	}
+}
+
+--- module-function
+class P {
+	static function main() {
+		Fns.g();
+		Fns.g();
+		Fns.i();
+		trace(u1);
+	}
+}
+
+--- named-class
+class P {
+	static function main() {
+		var b:FPrivate = null;
+		trace(u1);
+	}
+}
+
+--- named-interface
+class P {
+	static function main() {
+		var b:IField = null;
+		trace(u1);
+	}
+}
+
+--- named-subclass
+class P {
+	static function main() {
+		var b:Sub = null;
+		trace(u1);
+	}
+}
+
+--- named-abstract
+class P {
+	static function main() {
+		var b:Abs = null;
+		trace(u1);
+	}
+}
+
+--- interface-method
+class P {
+	static function main() {
+		var i:IMethod = null;
+		i.a();
+		i.c();
+		trace(u1);
+	}
+}
+
+--- in-type-argument
+class P {
+	static function main() {
+		var b:Array<FPrivate> = [];
+		trace(u1);
+	}
+}
+
+--- in-cast
+class P {
+	static function main() {
+		var b = cast(null, FPrivate);
+		trace(u1);
+	}
+}
+
+--- static-access
+class P {
+	static function main() {
+		pk.Fp.sf();
+		trace(u1);
+	}
+}
+
+--- superclass-unknown
+class P {
+	static function main() {
+		new Heritage();
+		new Heritage();
+		Heritage.sf();
+		trace(u1);
+	}
+}
+
+--- interface-unknown
+class P {
+	static function main() {
+		new HeritageI();
+		new HeritageI();
+		trace(u1);
+	}
+}
+
+--- constructor-after-the-field
+class P {
+	static function main() {
+		new FPrivate();
+		new FPrivate();
+		trace(u1);
+	}
+}
+
+--- fields-around-it
+class P {
+	static function main() {
+		Mid.sf();
+		Mid.sf();
+		var b = new Mid();
+		trace(b.ok);
+		trace(b.late);
+		Mid.lf();
+		trace(u1);
+	}
+}
+
+--- abstract-second-use
+class P {
+	static function main() {
+		var a:Abs = 1;
+		a.g();
+		var b = new Abs();
+		trace(u1);
+	}
+}
+
+--- enum-abstract-values
+class P {
+	static function main() {
+		trace(EAbs.X);
+		trace(EAbs.X);
+		trace(EAbs.Y);
+		trace(EAbs.Z);
+		EAbs.f();
+		trace(u1);
+	}
+}
+
+--- enum-abstract-function
+class P {
+	static function main() {
+		trace(EAbsFn.X);
+		trace(EAbsFn.X);
+		trace(EAbsFn.Z);
+		trace(u1);
+	}
+}
+
+--- struct-init
+class P {
+	static function main() {
+		var b:SInit = {a: 1};
+		var c:SInit = {a: 1};
+		trace(u1);
+	}
+}
+
+--- overload-set
+class P {
+	static function main() {
+		var b = new Over();
+		var c = new Over();
+		c.f(1);
+		c.f(true);
+		trace(u1);
+	}
+}
+
+--- generic
+class P {
+	static function main() {
+		var g = new Gen<Int>();
+		var h = new Gen<Int>();
+		trace(h.a);
+		trace(h.b);
+		var i = new Gen<String>();
+		trace(u1);
+	}
+}
+
+--- field-of-a-build-macro
+class P {
+	static function main() {
+		var b = new Built();
+		var c = new Built();
+		trace(c.ok);
+		trace(u1);
+	}
+}
+
+--- auto-build
+class P {
+	static function main() {
+		var b = new Auto();
+		var c = new Auto();
+		trace(c.ok);
+		trace(u1);
+	}
+}
+
+--- variable
+class P {
+	static function main() {
+		var a = new FPrivate(), b = 1;
+		b.nope;
+		trace(u1);
+	}
+}
+
+--- return
+class P {
+	static function f():FPrivate { return new FPrivate(); }
+	static function main() {
+		f();
+		f();
+	}
+}
+
+--- throw
+class P {
+	static function main() {
+		if (true) throw new FPrivate();
+		trace(u1);
+	}
+}
+
+--- array-and-object
+class P {
+	static function main() {
+		var a = [new FPrivate(), new FPrivate()];
+		var o = {a: new FPrivate()};
+		trace(u1);
+	}
+}
+
+--- argument
+class P {
+	static function g(a:Dynamic, b:Int) {}
+	static function main() {
+		g(new FPrivate(), "");
+		g(new FPrivate(), "");
+		trace(u1);
+	}
+}
+
+--- nested-argument
+class P {
+	static function f(a:Dynamic):Int return 1; static function g(a:Int, ?b:Int):Int return 1;
+	static function main() {
+		g(f(new FPrivate()));
+		g(g(f(new FPrivate())));
+		trace(u1);
+	}
+}
+
+--- nested-argument-unknown-type
+class P {
+	static function f(a:Dynamic):Int return 1; static function g(a:Int, ?b:Int):Int return 1;
+	static function main() {
+		g(g(f(new Nope())));
+		g(1, f(new Nope()));
+		g(g(Nope.x));
+		trace(u1);
+	}
+}
+
+--- overload-argument
+class P {
+	static function main() {
+		OvA.g(new FPrivate());
+		OvA.g(new FPrivate());
+		trace(u1);
+	}
+}
+
+--- overload-argument-unknown-type
+class P {
+	static function main() {
+		OvA.g(new Nope());
+		trace(u1);
+	}
+}
+
+--- override-without-parent
+class P {
+	static function main() {
+		new Override();
+		trace(u1);
+	}
+}
+
+--- accessor-method
+class P {
+	static function main() {
+		new Accessor();
+		trace(u1);
+	}
+}
+
+--- redefined-field
+class P {
+	static function main() {
+		new Redef();
+		trace(u1);
+	}
+}
+
+--- unimplemented-abstract-method
+class P {
+	static function main() {
+		new Unimpl();
+		trace(u1);
+	}
+}
+
+--- constraint
+class P {
+	static function main() {
+		new TpC<Int>();
+		trace(u1);
+	}
+}
+
+--- method-constraint
+class P {
+	static function main() {
+		var b = new TpM();
+		b.f(1);
+		trace(u1);
+	}
+}
+
+--- default
+class P {
+	static function main() {
+		new TpD<Int>();
+		trace(u1);
+	}
+}
+
+--- typedef-default
+class P {
+	static function main() {
+		var b:TpDT<Int> = null;
+		trace(u1);
+	}
+}
+
+--- imported-constraint
+import TpC;
+class P {
+	static function main() {
+		trace(u1);
+	}
+}
+
+--- imported-default
+import TpD;
+class P {
+	static function main() {
+		trace(u1);
+	}
+}
+
+--- typedef
+class P {
+	static function main() {
+		var b:Td = null;
+		trace(u1);
+	}
+}
+
+--- enum
+class P {
+	static function main() {
+		var b:En = null;
+		trace(u1);
+	}
+}
+
+--- hint-in-a-body
+class P {
+	static function main() {
+		new Hint();
+		trace(u1);
+	}
+}
+
+--- class-as-value
+class P {
+	static function main() {
+		trace(FPrivate);
+		trace(u1);
+	}
+}
+
+--- same-file
+class P {
+	static function main() {
+		new Here();
+		trace(u1);
+	}
+}
+
+class Here {
+	var x:Nowhere;
+	public function new() {}
+}
+
+--- imported
+import FPrivate;
+class P {
+	static function main() {
+		trace(u1);
+	}
+}
+
+--- no-error
+class P {
+	static function main() {
+		new FOk();
+		new FOk().a;
+	}
+}

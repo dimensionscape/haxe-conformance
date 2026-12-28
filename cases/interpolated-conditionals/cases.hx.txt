@@ -1,0 +1,377 @@
+--- if-else + -D foo
+class P {
+	static function main() {
+		trace('a${#if foo 1 #else 0 #end}b');
+	}
+}
+
+--- if-else-undefined
+class P {
+	static function main() {
+		trace('a${#if foo 1 #else 0 #end}b');
+	}
+}
+
+--- not + -D foo
+class P {
+	static function main() {
+		trace('${#if !foo 1 #else 0 #end}');
+	}
+}
+
+--- not-undefined
+class P {
+	static function main() {
+		trace('${#if !foo 1 #else 0 #end}');
+	}
+}
+
+--- elseif + -D foo
+class P {
+	static function main() {
+		trace('${#if bar 1 #elseif foo 2 #else 3 #end}');
+	}
+}
+
+--- elseif-first-branch + -D foo -D bar
+class P {
+	static function main() {
+		trace('${#if bar 1 #elseif foo 2 #else 3 #end}');
+	}
+}
+
+--- elseif-last-branch
+class P {
+	static function main() {
+		trace('${#if bar 1 #elseif foo 2 #else 3 #end}');
+	}
+}
+
+--- a-value-compared + -D foo=2
+class P {
+	static function main() {
+		trace('${#if (foo >= "2") 1 #else 0 #end}', '${#if (foo > "2") 1 #else 0 #end}');
+	}
+}
+
+--- the-compiler-s-own-defines + -debug
+class P {
+	static function main() {
+		trace('${#if (haxe >= version("4.3.0")) 1 #else 0 #end} ${#if eval "eval" #elseif js "js" #else "other" #end} ${#if debug "debug" #else "release" #end}');
+	}
+}
+
+--- inside-an-expression + -D foo
+class P {
+	static function main() {
+		trace('x${1 #if foo + 1 #end + 1}y ${Std.string(#if foo 1 #else 2 #end)}');
+	}
+}
+
+--- a-string-in-the-string + -D foo
+class P {
+	static function main() {
+		trace('${'${#if foo 1 #else 0 #end}' + 1}');
+	}
+}
+
+--- over-several-lines + -D foo
+class P {
+	static function main() {
+		trace('a${
+		#if foo
+		1
+		#else
+		0
+		#end
+		}b');
+	}
+}
+
+--- a-static-variable-s-value + -D foo
+class P {
+	static var a = '${#if foo 1 #else 0 #end}';
+	static final b = '#if foo';
+	static function main() {
+		trace(a, b);
+	}
+}
+
+--- a-static-variable-s-value-undefined
+class P {
+	static var a = '${#if foo 1 #else 0 #end}';
+	static final b = '#if foo';
+	static function main() {
+		trace(a, b);
+	}
+}
+
+--- a-define-made-while-typing
+class P {
+	macro static function d() { haxe.macro.Compiler.define("late"); return macro null; }
+	static function main() {
+		d();
+		trace('${#if late 1 #else 0 #end}');
+	}
+}
+
+--- in-a-macro + -D foo
+class P {
+	macro static function m() { var s = '${#if foo 1 #else 0 #end} ${#if macro "macro" #else "no" #end}'; return macro $v{s}; }
+	static function main() {
+		trace(m());
+	}
+}
+
+--- in-a-macro-undefined
+class P {
+	macro static function m() { var s = '${#if foo 1 #else 0 #end} ${#if macro "macro" #else "no" #end}'; return macro $v{s}; }
+	static function main() {
+		trace(m());
+	}
+}
+
+--- in-a-reified-expression + -D foo
+class P {
+	macro static function m() return macro '${#if foo 1 #else 0 #end} ${#if macro "macro" #else "no" #end}';
+	static function main() {
+		trace(m());
+	}
+}
+
+--- through-formatstring + -D foo
+class P {
+	macro static function m() return haxe.macro.MacroStringTools.formatString("a${#if foo 1 #else 0 #end}", haxe.macro.Context.currentPos());
+	static function main() {
+		trace(m());
+	}
+}
+
+--- an-unknown-name-in-the-live-branch + -D foo
+class P {
+	static function main() {
+		trace('it\'s ${#if foo nope #else 0 #end}');
+	}
+}
+
+--- an-unknown-name-in-the-live-branch-undefined
+class P {
+	static function main() {
+		trace('it\'s ${#if foo nope #else 0 #end}');
+	}
+}
+
+--- an-error-directive + -D foo
+class P {
+	static function main() {
+		trace('${#if foo #error "stop here" #else 0 #end}');
+	}
+}
+
+--- an-error-directive-undefined
+class P {
+	static function main() {
+		trace('${#if foo #error "stop here" #else 0 #end}');
+	}
+}
+
+--- nothing-in-the-live-branch + -D foo
+class P {
+	static function main() {
+		trace('${#if foo #else 0 #end}');
+	}
+}
+
+--- a-version-that-is-none + -D foo=2
+class P {
+	static function main() {
+		trace('${#if (foo > version("1.0.0")) 1 #else 0 #end}');
+	}
+}
+
+--- no-end + -D foo
+class P {
+	static function main() {
+		trace('${#if foo 1}');
+	}
+}
+
+--- no-end-undefined
+class P {
+	static function main() {
+		trace('${#if foo 1}');
+	}
+}
+
+--- no-end-after-else + -D foo
+class P {
+	static function main() {
+		trace('${#if foo 1 #else 2}');
+	}
+}
+
+--- no-end-after-else-undefined
+class P {
+	static function main() {
+		trace('${#if foo 1 #else 2}');
+	}
+}
+
+--- a-block-before-the-end + -D foo
+class P {
+	static function main() {
+		trace('${#if foo { 1; } #else { 2; } #end}');
+	}
+}
+
+--- a-block-before-the-end-undefined
+class P {
+	static function main() {
+		trace('${#if foo { 1; } #else { 2; } #end}');
+	}
+}
+
+--- a-block-before-the-conditional + -D foo
+class P {
+	static function main() {
+		trace('${{ 1; } #if foo #end}');
+	}
+}
+
+--- a-function-before-the-end + -D foo
+class P {
+	static function main() {
+		trace('${#if foo function() {} #end}');
+	}
+}
+
+--- an-object-before-the-end + -D foo
+class P {
+	static function main() {
+		trace('${#if foo { a : 1 } #end}');
+	}
+}
+
+--- an-if-with-a-semicolon + -D foo
+class P {
+	static function main() {
+		trace('${#if foo if (true) 1; #end}');
+	}
+}
+
+--- a-second-expression + -D foo
+class P {
+	static function main() {
+		trace('${1 #if foo 2 #end}');
+	}
+}
+
+--- context-parse-without-an-end + -D foo
+class P {
+	macro static function m() return haxe.macro.Context.parse("#if foo 1", haxe.macro.Context.currentPos());
+	static function main() {
+		m();
+	}
+}
+
+--- context-parse-with-a-block-before-the-end + -D foo
+class P {
+	macro static function m() return haxe.macro.Context.parse("#if foo { 1; } #end", haxe.macro.Context.currentPos());
+	static function main() {
+		m();
+	}
+}
+
+--- parse-inline-string-without-an-end + -D foo
+class P {
+	macro static function m() return haxe.macro.Context.parseInlineString("#if foo 1", haxe.macro.Context.currentPos());
+	static function main() {
+		m();
+	}
+}
+
+--- parse-inline-string-with-a-block-before-the-end + -D foo
+class P {
+	macro static function m() return haxe.macro.Context.parseInlineString("#if foo { 1; } #end", haxe.macro.Context.currentPos());
+	static function main() {
+		m();
+	}
+}
+
+--- in-a-pattern + -D foo
+class P {
+	static function main() {
+		switch ("k") {
+			case '${#if foo 1 #else 0 #end}': trace(1);
+			case _: trace(2);
+		}
+	}
+}
+
+--- in-a-pattern-undefined
+class P {
+	static function main() {
+		switch ("k") {
+			case '${#if foo 1 #else 0 #end}': trace(1);
+			case _: trace(2);
+		}
+	}
+}
+
+--- in-a-pattern-between-text + -D foo
+class P {
+	static function main() {
+		switch ("k") {
+			case 'a${#if foo 1 #else 0 #end}b': trace(1);
+			case _: trace(2);
+		}
+	}
+}
+
+--- in-a-pattern-without-an-end + -D foo
+class P {
+	static function main() {
+		switch ("k") {
+			case '${#if foo 1}': trace(1);
+			case _: trace(2);
+		}
+	}
+}
+
+--- a-pattern-ending-in-a-part
+class P {
+	static function main() {
+		switch ("k") {
+			case 'a${1 + 1}': trace(1);
+			case _: trace(2);
+		}
+	}
+}
+
+--- a-pattern-of-text
+class P {
+	static function main() {
+		switch ("k") {
+			case 'k': trace(1);
+			case _: trace(2);
+		}
+	}
+}
+
+--- completion-in-the-live-branch + -D foo --display {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"display/completion\",\"params\":{\"file\":\"$FILEJSON\",\"offset\":71,\"wasAutoTriggered\":false}}
+class P { static function main() { var abc = "x"; trace('${#if foo abc.length #else 0 #end}'); } }
+
+--- completion-in-the-dead-branch + -D foo --display {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"display/completion\",\"params\":{\"file\":\"$FILEJSON\",\"offset\":79,\"wasAutoTriggered\":false}}
+class P { static function main() { var abc = "x"; trace('${#if foo 0 #else abc.length #end}'); } }
+
+--- type-in-the-live-branch + -D foo --display P.hx@68@type
+class P { static function main() { var abc = "x"; trace('${#if foo abc #else 0 #end}'); } }
+
+--- type-in-the-dead-branch + -D foo --display P.hx@76@type
+class P { static function main() { var abc = "x"; trace('${#if foo 0 #else abc #end}'); } }
+
+--- type-without-an-end + -D foo --display P.hx@68@type
+class P { static function main() { var abc = "x"; trace('${#if foo abc}'); } }
+
+--- errors-without-an-end + -D foo --display {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"display/hover\",\"params\":{\"file\":\"$FILEJSON\",\"offset\":17,\"wasAutoTriggered\":false}}
+class P { static function main() { var abc = "x"; trace('${#if foo abc}'); trace('${#if bar abc}'); } }

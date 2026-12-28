@@ -9,6 +9,7 @@
 		"."
 	],
 	"live": [
-		"library-that-does-not-exist"
+		"library-that-does-not-exist",
+		"a-second-cpp-build-leaves-its-files-alone"
 	]
 }

@@ -1,0 +1,255 @@
+--- function-code-metas
+class A {
+	public function new() {}
+	@:functionCode("return 3;") public function m(a:Int):Int { return a; }
+	@:functionTailCode("printf(\"tail\");") public function t(a:Int):Void { trace(a); }
+	@:functionCode("int q = 1;") @:functionTailCode("q++;") public static function both(a:Int):Int { return a + 1; }
+	@:functionCode("return 5;") public static dynamic function dyn():Int { return 1; }
+	@:functionCode("return 6;") public dynamic function dyn2():Int { return 1; }
+	@:functionCode("int z = 1;\nz++;") @:noDebug public function nd():Void { trace(1); }
+	@:functionCode("") public function empty():Void {}
+	@:functionCode("a;") @:functionCode("b;") public function twice():Void {}
+}
+class P { static function main() { var a = new A(); a.m(1); a.t(2); A.both(3); A.dyn(); a.dyn2(); a.nd(); a.empty(); a.twice(); } }
+
+--- function-code-metas-in-a-debug-build + --debug -dce no
+class A {
+	public function new() {}
+	@:functionCode("return 3;") public function m(a:Int):Int { return a; }
+	@:functionTailCode("printf(\"tail\");") public function t(a:Int):Void { trace(a); }
+}
+class P { static function main() { var a = new A(); a.m(1); a.t(2); } }
+
+--- native-gen-classes
+@:nativeGen class N {
+	public var x:Int;
+	public static var sx:Int = 3;
+	public function new() {}
+	@:functionCode("return 3;") @:functionTailCode("tt;") public function m(a:Int):Int { return a; }
+	@:functionCode("return 4;") public static function s(a:Int):Int { return a; }
+}
+@:nativeGen @:headerCode("// hc") @:headerInclude("vector") @:cppFileCode("// cfc") @:cppInclude("ci.h") @:headerNamespaceCode("// hnc") @:cppNamespaceCode("// cnc") @:headerClassCode("int hcc;")
+class HN { public var i:Int; public function new() {} public static var s:Int = 3; public function g():Int return i; public static function sg():Int return s; }
+@:nativeGen @:headerCode("// hc") @:headerInclude("vector") interface IN { function q():Void; }
+class P { static function main() { var n = new N(); n.m(1); N.s(2); var h = new HN(); h.g(); HN.sg(); var i:IN = null; trace(i == null, N.sx, n.x); } }
+
+--- include-prefix + -D include-prefix=pre
+enum E { X; Y(a:Int); }
+interface I { function f():Void; }
+@:nativeGen class NG { public function new() {} public var q:Q; }
+class Q implements I { public var e:E; public function new() { e = Y(1); } public function f() {} }
+@:include("foo.h") @:native("foo") extern class Foo { static function bar():Void; }
+class P extends Q { public var r:Array<Q>; static function main() { var m = new P(); m.f(); Foo.bar(); trace(m.e, new NG().q); } }
+
+--- an-implicit-super-call
+class B { public var a:Int = 1; }
+class C extends B { public var b:Int = 2; public var d:String = "x"; public function new() { trace(a); } }
+class E extends B { public var y = [1]; }
+class F extends E { public var k:Float = 1.5; public function new(x:Int) trace(x); }
+class P { static function main() { new C(); new F(2); } }
+
+--- a-switch-over-an-abstract-of-an-enum
+enum OI { GT; LT; EQ; }
+abstract Ord(OI) from OI to OI {}
+abstract BB(Bool) from Bool to Bool {}
+class P {
+	static function f(o:Ord):Int { switch (o) { case GT: return 1; case LT: return 2; case EQ: return 3; } }
+	static function b(o:BB):Int { switch (o) { case true: return 1; case false: return 2; } }
+	static function h(o:Null<Ord>):Int { return switch (o) { case GT: 1; case LT: 3; case EQ: 4; } }
+	static function main() { trace(f(GT), b(true), h(null)); }
+}
+
+--- an-inlined-body-s-branches
+class P {
+	static inline function a<T>(x:T, n:Null<T>, b:Bool):Null<T> { if (b) return x; return n; }
+	static inline function sw<T>(x:T, n:Null<T>, b:Int):Null<T> { switch (b) { case 0: return x; case 1: return n; default: return null; } }
+	static inline function tr<T>(x:T, n:Null<T>):Null<T> { try { return x; } catch (e:Dynamic) { return n; } }
+	static inline function vo<T>(x:T, b:Bool) { if (b) trace(x); else trace(b); }
+	static inline function late(x:Int):Int { if (x == 0) return 1; trace(x); if (x == 1) return 2; trace(x + 1); return x; }
+	static function main() {
+		var i = Std.random(3); var n:Null<Int> = null;
+		var q = a(i, n, i == 0); trace(q); trace(sw(i, n, i)); var z = tr(i, n); trace(z); vo(i, i == 1);
+		trace(a("s", null, i == 1)); trace(late(i)); var l = late(i); trace(l);
+	}
+}
+
+--- an-inlined-body-that-ends-in-one-value
+class P {
+	static inline function id(s:String):String { return if (s == null) "" else s; }
+	static inline function sw(s:String, i:Int):String { return switch (i) { case 1: s; case 2: "a"; default: s; } }
+	static inline function tr(s:String):String { return try s catch (e:Dynamic) ""; }
+	static inline function bl(s:Int):Int { return { trace(1); s; } }
+	static function main() {
+		var x:Null<String> = Std.random(2) == 0 ? "a" : null; var n:Null<Int> = Std.random(3);
+		var a = id(x); trace(a); var b = sw(x, Std.random(3)); trace(b); var t = tr(x); trace(t); var c = bl(n); trace(c); trace(id(x)); trace(bl(n));
+	}
+}
+
+--- a-field-of-a-constrained-monomorph
+class CB { public var bounds:String = "x"; public function new() {} }
+class Comp extends CB { public function find<T:Comp>(n:String, ?c:Class<T>):T { return null; } public function m() return 1; }
+class P { static function main() { var c = new Comp(); trace(c.find("a").bounds); c.find("b").bounds = "3"; trace(c.find("x").m()); var z = c.find("q"); trace(z.bounds); } }
+
+--- an-omitted-argument-of-an-inlined-extension + --debug
+using P.Ext;
+class Ext {
+	public static inline function a(s:String, d:Dynamic = 1, ?n:Null<Int>, f:Float = 2):String { trace(d); return s + d + n + f; }
+	public static inline function w(s:String, x:Int = 3):Int { x++; return x + s.length; }
+}
+class P { static function main() { trace("q".a()); trace("q".w()); trace("q".a(2)); var i:Null<Int> = null; trace("q".w(i)); trace("q".a(i, i)); } }
+
+--- a-variable-with-its-own-declaration
+class Base {
+	@:decl("volatile int stamp_decl") public var stamp:Int;
+	@:decl("volatile int count_decl") public static var count:Int = 3;
+	@:decl("int prop_decl") public static var prop(get, never):Int;
+	static function get_prop():Int return 1;
+	@:decl("Dynamic fn_decl") public var fn:Int->Int;
+	@:decl("int method_decl") public function method():Int return 1;
+	@:decl("") public var empty:Int;
+	@:decl public var bare:Int;
+	public function new() {}
+}
+class Child extends Base { @:decl("::String text_decl") public var text:String; @:decl("::Dynamic any_decl") public static var any:Dynamic; }
+abstract class Abs { @:decl("int g_decl") public abstract function g():Int; }
+class Impl extends Abs { public function g():Int return 4; public function new() {} }
+@:nativeGen class Native { @:decl("volatile int n_decl") public var n:Int; public function new() {} }
+class P {
+	static function main() {
+		var c = new Child(); c.stamp = 1; c.text = "a"; c.fn = function(x) return x; Child.any = c; Base.count++; c.empty = c.bare;
+		trace(c.stamp + Base.count + Base.prop + c.method() + c.fn(1), c.text, Child.any, new Impl().g(), new Native().n);
+	}
+}
+
+--- a-member-renamed-to-a-c-keyword
+class Base {
+	@:native("int") public var a:Int;
+	@:native("short") public static var b:Int = 2;
+	@:native("auto") public var t:String = "x";
+	@:native("plainName") public var p:Int;
+	@:native("typeof") public static var sf:Int->Int;
+	@:native("goto") public function m():Int return 1;
+	@:native("signed") public dynamic function d():Int return 3;
+	@:native("volatile") public static dynamic function sd():Int return 4;
+	@:native("double") public static function s(x:Int):Int return x;
+	public function new() {}
+}
+class Child extends Base { @:native("friend") public var arr:Array<Int> = []; @:native("goto") override public function m():Int return super.m(); }
+class P {
+	static function main() {
+		var c = new Child(); c.a = 1; Base.b = 3; c.t = "q"; c.p = 4; c.arr.push(1); Base.sf = function(x) return x;
+		c.d = function() return 9; Base.sd = c.d; var g = c.m;
+		trace(c.a, Base.b, c.t, c.p, c.arr, Base.sf(2), c.m(), c.d(), Base.sd(), Base.s(3), g());
+	}
+}
+
+--- a-member-renamed-to-a-c-keyword-with-a-write-barrier + -D HXCPP_GC_GENERATIONAL
+class P {
+	@:native("auto") public var t:String;
+	@:native("friend") public var arr:Array<Int>;
+	function new() { t = "x"; arr = []; }
+	static function main() { var p = new P(); p.t = "y"; p.arr = [1]; trace(p.t, p.arr); }
+}
+
+--- a-renamed-property
+class Base {
+	@:native("virt") public var v(get, set):Int;
+	function get_v():Int return 1;
+	function set_v(x:Int):Int return x;
+	@:native("union") @:isVar public var w(get, set):Int;
+	function get_w():Int return w;
+	function set_w(x:Int):Int return w = x;
+	@:native("fun") @:isVar public var f(get, set):Int->Int;
+	function get_f():Int->Int return f;
+	function set_f(x:Int->Int):Int->Int return f = x;
+	@:native("found") @:isVar public var g(get, null):String;
+	function get_g():String return g;
+	function get_found():String return "f";
+	@:native("extern") @:isVar public static var s(get, set):Int;
+	static function get_s():Int return s;
+	static function set_s(x:Int):Int return s = x;
+	public function new() {}
+}
+class P {
+	static function main() {
+		var b = new Base(); b.v = 1; b.w = 2; Base.s = 3; b.f = function(x) return x;
+		trace(b.v, b.w, Base.s, b.f(1), b.g, @:privateAccess b.get_found());
+	}
+}
+
+--- the-slot-numbers-of-private-interfaces + -D scriptable
+interface Shown { function first(a:Int):Int; function shared():String; }
+private interface Hidden { function secret(s:String):Int; function shared():String; }
+private interface HiddenChild extends Shown { function int(f:Float):Void; }
+interface ShownChild extends Hidden { var level(get, set):Int; function last(?b:Bool):Bool; }
+interface Early { function early():Int; }
+private interface Alone { function alone():Int; function other():Int; }
+interface Late { function late():Int; }
+@:nativeGen interface Plain { function plain():Void; }
+private class Both implements HiddenChild implements ShownChild implements Early implements Alone implements Late {
+	public var level(get, set):Int;
+	public function new() {}
+	public function first(a:Int):Int return a;
+	public function shared():String return "s";
+	public function secret(s:String):Int return s.length;
+	public function int(f:Float):Void trace(f);
+	function get_level():Int return 1;
+	function set_level(x:Int):Int return x;
+	public function early():Int return 2;
+	public function alone():Int return 3;
+	public function other():Int return 4;
+	public function late():Int return 5;
+	public function last(?b:Bool):Bool return b;
+}
+class P {
+	static function main() {
+		var b = new Both(); var s:Shown = b; var h:Hidden = b; var hc:HiddenChild = b; var sc:ShownChild = b; var p:Plain = null;
+		var e:Early = b; var a:Alone = b; var l:Late = b;
+		hc.int(sc.level); trace(s.first(1), s.shared(), h.secret("a"), h.shared(), sc.last(true), p == null, e.early(), a.alone(), a.other(), l.late());
+	}
+}
+
+--- how-a-script-passes-each-type + -D scriptable -dce no
+typedef F64 = cpp.Float64;
+abstract AF(cpp.Float64) from cpp.Float64 to cpp.Float64 {}
+abstract AS(String) from String to String {}
+abstract ASingle(Single) from Single {}
+enum abstract EF(Float) from Float to Float { var A = 1.5; }
+enum abstract EB(Bool) to Bool { var C = true; }
+@:structAccess @:native("Pod") extern class Pod { var x:Int; }
+interface I { function both(f:cpp.Float64, s:Single):Single; }
+class T<X, Y:String> implements I {
+	public function new() {}
+	public function f64(a:cpp.Float64, ?b:cpp.Float64, c:Null<cpp.Float64>):cpp.Float64 return a;
+	public function f32(a:cpp.Float32, ?b:cpp.Float32, c:Null<cpp.Float32>):cpp.Float32 return a;
+	public function single(a:Single, ?b:Single, c:Null<Single>):Single return a;
+	public function float(a:Float, ?b:Float, c:Null<Float>):Float return a;
+	public function named(a:F64, b:AF, c:EF, d:ASingle):F64 return a;
+	public function strings(a:AS, ?c:String, d:Null<String>, ?e:AS):AS return a;
+	public function ints(a:cpp.Int8, b:cpp.Int16, c:cpp.Int32, d:cpp.Int64, e:cpp.UInt8, f:cpp.UInt16, g:cpp.UInt32, h:cpp.UInt64, i:Int):cpp.UInt32 return g;
+	public function rest(a:cpp.Int32, b:haxe.Int64, c:UInt, d:cpp.Char, e:cpp.SizeT, f:EB, g:Bool, ?h:Bool):cpp.Int32 return a;
+	public function calls(a:cpp.Function<Int->Int, cpp.abi.Abi>, b:cpp.Callable<cpp.Float64->Void>):cpp.Callable<Int->Int> return a;
+	public function pointers(a:cpp.Pointer<Int>, b:cpp.RawPointer<cpp.Float64>, c:cpp.Star<cpp.Float64>, d:cpp.ConstStar<Single>, e:cpp.Object):cpp.Pointer<Int> return a;
+	public function references(a:cpp.Reference<cpp.Float64>, b:cpp.Reference<String>, c:cpp.Struct<Pod>):Void {}
+	public function objects(a:X, b:Y, c:Array<cpp.Float64>, d:Class<T<X, Y>>, e:Dynamic, f:{x:Int}, g:Int->Void, h:I):Y return b;
+	public function both(f:cpp.Float64, s:Single):Single return s;
+	public static function shared(f:cpp.Float64, ?s:Single):cpp.Float64 return f;
+}
+class P { static function main() { var t = new T(); trace(t.f64(1, 2, 3)); } }
+
+--- how-a-script-passes-a-nullable-abstract + -D scriptable -dce no
+abstract AF(Float) from Float to Float {}
+abstract AN(Null<Int>) from Null<Int> {}
+abstract AS(String) from String to String {}
+abstract AA(Array<String>) from Array<String> {}
+abstract Over(I) from I to I {}
+enum abstract EI(Int) to Int { var A = 1; }
+interface I { function hi(a:Null<UInt>, b:Null<AF>):Null<EI>; }
+class T implements I {
+	public function new() {}
+	public function hi(a:Null<UInt>, b:Null<AF>):Null<EI> return A;
+	public function nulls(a:Null<UInt>, b:Null<EI>, c:Null<AF>, d:Null<AS>, e:AN, f:Null<AN>, g:Null<cpp.Int64>, h:Null<cpp.Char>, i:Null<Bool>):Null<UInt> return a;
+	public function plain(a:UInt, b:EI, c:AF, d:AS, e:AA, f:Over, g:Array<EI>, h:Array<Null<UInt>>, i:Array<AS>):AF return c;
+	public function opts(?a:UInt, ?b:EI, ?c:AS, ?d:AA, e:UInt = 3, f:AF = 1.5):AS return c;
+}
+class P { static function main() { var t = new T(); trace(t.hi(1, 2), t.nulls(1, A, 1, "a", 2, 3, 4, 5, true)); } }

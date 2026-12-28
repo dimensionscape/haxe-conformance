@@ -1,0 +1,18 @@
+{
+	"name": "interp-values",
+	"oracle": "haxe",
+	"kind": "compile-diff",
+	"cost": "quick",
+	"module": "P",
+	"args": [
+		"-cp",
+		".",
+		"--main",
+		"$module",
+		"--interp"
+	],
+	"live": [
+		"the-dates-the-c-library-handles",
+		"the-bits-of-trigonometry"
+	]
+}

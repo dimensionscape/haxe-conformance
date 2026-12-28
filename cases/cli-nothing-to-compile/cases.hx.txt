@@ -93,3 +93,6 @@ class P { static function main() {} }
 
 --- hxml-with-only-a-target + empty.hxml
 class P { static function main() {} }
+
+--- a-relative-cwd-before-each + --cwd sub --each --main InSub --interp --next --main InSub --interp
+class P {}

@@ -182,3 +182,29 @@ class P { static function main() { var s:S = {a: 1}; } }
 --- structinit-skips-a-get-set-property
 @:structInit class S { public var a(get, set):Int; function get_a() return 1; function set_a(v) return v; public var b:Int; }
 class P { static function main() { var s:S = {a: 1, b: 2}; } }
+
+--- overloaded-constructors-of-an-extern
+extern class E1 { overload function new():Void; overload function new(a:Int):Void; overload function new(a:String, b:Int):Void; }
+extern class E2 extends E1 {}
+extern class E3<T> { @:overload(function(a:Int):Void {}) function new(a:T):Void; }
+extern class E4 extends E3<String> {}
+extern class P1 { overload private function new(a:Int):Void; overload function new(a:String):Void; }
+extern class P2 extends P1 {}
+class P { static function main() { new E2(); new E2(1); new E2(1.5); new E2("a", "b"); $type(new E4("a")); new E4(1); new E4(1.5); new P2("a"); new P2(1); } }
+
+--- overloaded-constructors-of-a-class + --jvm o.jar -D no-compilation
+class E1 { overload public function new() {} overload public function new(a:Int) {} overload public function new(a:String, b:Int) {} }
+class E2 extends E1 {}
+class E3<T> { overload public function new(a:T) {} overload public function new(a:T, b:Array<T>) {} }
+class E4 extends E3<String> {}
+class Q1 { overload function new(a:Int) {} overload public function new(a:String) {} }
+class Q2 extends Q1 {}
+class P { static function main() { new E2(); new E2(1); new E2(1.5); new E2("a", "b"); new E4("a"); new E4(1); new E4("a", [1]); new Q2("a"); new Q2(1); } }
+
+--- an-object-literal-an-abstract-s-struct-init-class-rejects
+@:structInit class CI { public var value:Int; public function new(value:Int) { this.value = value; } }
+@:structInit class CJ { public var value:Int; public var q:Int = 3; }
+abstract Color(CI) from CI { }
+abstract Two(Dynamic) from CI from CJ {}
+abstract NoFrom(CI) {}
+class P { static function main() { var c:Color = {value: "a"}; var c:Color = {valu: 1}; var c:Color = {}; var t:Two = {value: 3}; var n:NoFrom = {value: 3}; var c:Color = {value: 1, z: 2}; } }

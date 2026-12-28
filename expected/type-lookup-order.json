@@ -3,5 +3,6 @@
 	"an-unqualified-name-finds-the-package-before-the-root": "",
 	"a-macro-unqualified-name-finds-the-package-before-the-root": "",
 	"control-the-root-impfirst-does-not-type": "ImpFirst.hx:2: characters 2-39 : String should be Int",
-	"control-the-root-sib-does-not-type": "Sib.hx:2: characters 2-35 : String should be Int"
+	"control-the-root-sib-does-not-type": "Sib.hx:2: characters 2-35 : String should be Int",
+	"a-module-s-type-through-wildcard-imports": "P.hx:3: characters 75-76 : Warning : pksub.Data\nP.hx:3: characters 89-93 : Class<pksub2.Def> has no field Data\nP.hx:3: characters 85-95 : Warning : Unknown<0>\nP.hx:3: characters 104-115 : Warning : String\nP.hx:3: characters 148-149 : Warning : pksub2.Other\nP.hx:3: characters 182-183 : Warning : Dt"
 }

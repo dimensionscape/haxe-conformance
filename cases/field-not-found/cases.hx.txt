@@ -115,3 +115,24 @@ class Q {} class P { static function main() { Q.a(Q.b()); } }
 
 --- an-instance-miss-inside-a-call-argument
 class Q { public function new() {} } class P { static function main() { var q = new Q(); q.a(q.b()); } }
+
+--- suggestions-for-a-missing-field
+class X { public static function fooa() {} public static function foob() {} public static function fooc() {} public static function food() {} public static function bar() {} public function new() {} public var inst1:Int; public var inst2:Int; public var inst3:Int; }
+class P { static function main() { X.foo(); X.fooz; new X().inst; var a = {zed1: 1, zed2: 2, zed3: 3}; a.zed; } }
+
+--- suggestions-through-parents-and-structures
+interface I1 { function abc1():Void; function abc3():Void; } interface I2 extends I1 { function abc2():Void; }
+class Q { public function meth1() {} public function meth2() {} public function new() {} }
+class C extends Q { public function meth5() {} }
+abstract AB(Int) { public function m1x() {} public function m2x() {} public function new(i) this = i; }
+class P { static function main() { new C().meth6(); new AB(1).m3x(); (null : I2).abc4(); "a".charAd(1); [1].lengt; } }
+
+--- a-missing-field-of-a-constrained-monomorph
+class CB { public var bounds:String; public function new() {} } class Comp extends CB { public function find<T:Comp>(s:String):Null<T> return null; }
+class P { static function main() { var c = new Comp(); trace(c.find("a").nope); c.find("a").boundz = 1; c.find("b").nope2(3); } }
+
+--- a-constrained-monomorph-finds-no-extension
+using P.Ext;
+class CB { public var bounds:String; public function new() {} } class Comp extends CB { public function find<T:Comp>(s:String):Null<T> return null; }
+class Ext { public static function ext(c:Comp, i:Int) return i; public static function ext2(c:CB) return 1; }
+class P { static function main() { var c = new Comp(); trace(c.ext(1)); trace(c.find("a").ext(2)); trace(c.find("a").ext2()); } }

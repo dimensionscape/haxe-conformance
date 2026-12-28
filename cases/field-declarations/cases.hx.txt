@@ -263,3 +263,12 @@ class P {
 		Mid.pf();
 	}
 }
+
+--- an-untyped-initialized-property
+extern class X { static var PI(default, null) = Math.PI; var q(default, null) = 4; }
+interface Y { var q(default, null) = 4; var z = 3; }
+class P { static function main() { $type(X.PI); } }
+
+--- an-untyped-initialized-property-of-a-core-api-class
+@:coreApi class X { public static var q(default, null) = 4; public static var r = 5; static var s = 6; public static function f() return 1; }
+class P { static function main() { trace(X.q); } }
