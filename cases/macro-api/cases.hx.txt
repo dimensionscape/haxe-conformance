@@ -2942,3 +2942,24 @@ class P { static function main() { $type(@:privateAccess StringTools.MAX_SURROGA
 
 --- the-expressions-of-an-abstract-s-operators
 @:build(MEX.exprs("mbr.Z")) class P { static function main() {} }
+
+--- a-conversion-through-another-abstract-has-the-type-asked-for
+import haxe.macro.Context; import haxe.macro.Expr; import haxe.macro.Type;
+abstract A(Int) from Int {
+	public function new(i:Int) this = i;
+	@:from public static function fromArr(x:Array<Int>):A return cast x[0];
+	@:to public function toS():String return "s";
+}
+abstract M<T>(Null<T>) from Null<T> {}
+abstract N<T>(T) to T { public function new(x:T) this = x; }
+class P {
+	macro static function show(e:Expr) {
+		function walk(e:TypedExpr) { Sys.println(e.expr.getName() + " " + haxe.macro.TypeTools.toString(e.t)); haxe.macro.TypedExprTools.iter(e, walk); }
+		walk(Context.typeExpr(e));
+		return macro null;
+	}
+	static function main() {
+		show({var m:M<A> = [10]; m;});
+		show({var s:Null<String> = new N(new A(3)); s;});
+	}
+}

@@ -77,3 +77,21 @@ class P {
 		var b:Bag<Int> = "s"; b.twice(2);
 	}
 }
+
+--- enums-with-and-without-metadata-as-text + --debug
+@kind enum Marked { @a First; @b(0) Second(i:Int); }
+enum Plain { One; Two(s:String); }
+class P { static function main() { trace(First, Two("s"), haxe.rtti.Meta.getFields(Marked)); } }
+
+--- a-fused-conversion-keeps-its-own-line + --debug -D analyzer-optimize -D analyzer-user-var-fusion
+abstract A(Int) from Int { @:from public static function fromArr(x:Array<Int>):A return cast x[0]; }
+abstract M<T>(Null<T>) from Null<T> { public function show() return 'M($this)'; }
+class P {
+	static function use(b:Dynamic) trace(b);
+	static function main() {
+		var m:M<A> = [10];
+		use(m);
+		var n:M<A> = [11];
+		use(n.show());
+	}
+}

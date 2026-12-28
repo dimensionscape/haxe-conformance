@@ -810,5 +810,6 @@
 	"set-the-type-of-a-field-of-a-class-loaded-first": "$STD/haxe/EnumTools.hx:53: characters 3-29 : String should be Int\nP.hx:1: characters 70-94 : Class<StringTools> has no field MAX_SURROGATE_CODE_POINT (Suggestion: MIN_SURROGATE_CODE_POINT)\nP.hx:1: characters 58-94 : Warning : Unknown<0>\nP.hx:1: characters 103-125 : Warning : (e : Enum<Unknown<0>>) -> Int",
 	"a-field-s-expression-runs-the-waiting-builds": "./mbr/X.hx:3: characters 1-22 : Warning : auto X2\nP.hx:1: characters 1-8 : Warning : new new TFunction\nP.hx:1: characters 1-8 : Warning : static v TConst\nP.hx:1: characters 1-8 : Warning : static f TFunction",
 	"an-error-in-a-body-a-macro-asks-for": "./mbr/Y.hx:3: characters 1-22 : Warning : auto Y2\n./mbr/Y.hx:2: characters 59-75 : String should be Int",
-	"the-expressions-of-an-abstract-s-operators": ""
+	"the-expressions-of-an-abstract-s-operators": "",
+	"a-conversion-through-another-abstract-has-the-type-asked-for": "TBlock M<A>\nTVar Void\nTMeta M<A>\nTCall M<A>\nTField (x : Array<Int>) -> A\nTTypeExpr { Statics _P.A_Impl_ }\nTArrayDecl Array<Int>\nTConst Int\nTLocal M<A>\nTBlock Null<String>\nTVar Void\nTMeta Null<String>\nTCall Null<String>\nTField (this : Int) -> String\nTTypeExpr { Statics _P.A_Impl_ }\nTCall N<A>\nTField (x : A) -> N<A>\nTTypeExpr { Statics _P.N_Impl_ }\nTCall A\nTField (i : Int) -> A\nTTypeExpr { Statics _P.A_Impl_ }\nTConst Int\nTLocal Null<String>"
 }
