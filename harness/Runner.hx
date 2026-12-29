@@ -244,6 +244,8 @@ class Runner {
 		s = ~/"timestamp":[0-9.eE+-]+/g.replace(s, '"timestamp":0');
 		s = replacePaths(s, dir, "$CASE");
 		if (std != null) s = replacePaths(s, std, "$STD");
+		// A cppia script written as text puts a string's length before it, a path's too.
+		s = ~/^[0-9]+ (\$(?:STD|CASE)[^\n]*)$/gm.map(s, r -> r.matched(1).length + " " + r.matched(1));
 		return s.trim();
 	}
 
